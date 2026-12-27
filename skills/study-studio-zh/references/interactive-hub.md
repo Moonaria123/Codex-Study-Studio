@@ -9,7 +9,7 @@
 
 完整 JSON 备份是恢复格式。HTML 历史归档仅含历史快照，是附加的阅读／合并格式。
 
-附带界面标签为英文。课程内容可以采用原书语言，但其他界面语言需要专门本地化，并执行同样的行为和移动端检查；当前构建器不自动翻译界面。
+网页提供简体中文和英文界面。右上角切换后会保存选择，教材正文、原题和卡片内容保持原语言。完整 JSON 包含计划偏好、导图已读标记与界面语言。HTML 历史只合并记录。Markdown 学习摘要只用于接续辅导。
 
 导图、卡片、题目、答案与解释必须以目标原书为依据。官方考纲可以指导覆盖、重点和考试形式，但不能补充书中没有的事实。来源定位和原创题标识保持简短；学习内容不加入泛化的保护性声明。
 
@@ -21,7 +21,30 @@
 
 除非传入 `--overwrite`，构建器拒绝替换已有 HTML。覆盖已交付网页前，先在课程备份区保留旧文件；需要原地更新时保留网盘文件 ID。
 
-构建器还生成 `OUTPUT.html.manifest.json`，记录校验值、存储命名空间和章节／模块数量。它仅使用 Python 标准库。
+构建前先将上述命令中的 `--output ...` 换为 `--check`。检查只读取数据，按章列出缺少释义、来源、页码或知识点关联的 ID。结构有效不代表知识正确，仍需对照指定原书。构建器另写 `OUTPUT.html.manifest.json`，记录校验值、存储命名空间和模块数量。清单路径相对注册表，外部输入只列文件名并标记 `external`。
+
+## 今日学习与复习
+
+注册表可选 `interfaceLanguage`（`en` 或 `zh-CN`）及 `studyPlan`。旧课程缺省使用英文界面，每天预估 15 分钟，可在“学习计划”修改。为新课程选择适合学习者的初始语言。计划字段均可省略。
+
+- `dailyMinutes` 为 5 至 180 的整数，`studyDays` 为不重复的 1 至 7，周一为 1，至少一天。默认每天可学。
+- `chapterId` 可限定到某个已有章节，省略时面向全书。其他章节的草稿仍可从首页继续，历史和错题本保留全书记录。
+- `focus` 可选 `balanced`、`review`、`quiz`，分别为学习与复习并重、只复习已学内容、优先练题。`targetDate` 为可选的真实日期，格式 `YYYY-MM-DD`。目标日计入可用时间，余量按首次覆盖估算。
+- 按课程时区划分日期。已读导图、提交后的自评卡和已答题分别按 3、1、2 分钟估计工作量。同项同日只计一次。未交卷考试不能用于反馈。首页优先续学，独立练习只选当天可安排的项目，已有草稿不会自动被新题组替换。
+- 需要巩固的条目次日起可复习。连续在不同日期答对或自评掌握后，复习间隔依次为 1、3、7、14、30 天。未答题不计为错误。七天安排仅使用已有数据，不假定将来作答正确。它是可调整的学习建议，实际用时见历史。
+
+用户主动下载的学习摘要包含计划、进度、至多 15 个需巩固或到期条目及已有定位，省略作答内容和未交卷明细。接续教学见[学习规划与辅导](planning-and-tutoring.md)。
+
+## 升级旧网页
+
+优先使用现有注册表和源 JSON 重建，以保留尚未嵌入旧网页的关联。只有旧单文件时，依次执行以下命令。
+
+    python "<skill-dir>/scripts/build_study_hub.py" --upgrade-from "<course-dir>/StudyHub.html" --check
+    python "<skill-dir>/scripts/build_study_hub.py" --upgrade-from "<course-dir>/StudyHub.html" --output "<course-dir>/StudyHub-upgraded.html"
+
+升级只解析一个 `id="hub-content"` 的 schema 1 JSON 数据块，不执行旧脚本。它拒绝覆盖原文件或已有目标，跨目录会重算相对来源路径。原网页中没有的资料不会凭空恢复。若早期网页把设置写在壳层，从原交付记录核对缺失的 `courseTitle`、`storageKey`、`timeZone`、`downloadPrefix` 等，用 `--legacy-settings SETTINGS.json` 补入。只有确认各章共用原时长时才添加 `examDurationMinutes`。不得把私人设置复制进通用技能。
+
+在原浏览器导出完整 JSON，再在新副本中导入并核对。不同路径可能隔离存储。导入失败时保留当前数据。旧记录无法读取时先下载原始文本，历史合并不能替换它。两个设备对同一进度分别完成或一方仍在作答时，先分别保留备份，再选择一份完整记录恢复。
 
 ## 注册表
 
@@ -49,6 +72,8 @@
   "storageKey": "study-studio.sample-biology.v1",
   "downloadPrefix": "Biology",
   "timeZone": "UTC",
+  "interfaceLanguage": "zh-CN",
+  "studyPlan": {"dailyMinutes": 20, "studyDays": [1, 3, 5], "focus": "balanced"},
   "chapters": [
     {
       "id": "1",
@@ -91,6 +116,7 @@
   "cards": [
     {
       "id": "C1F01",
+      "knowledge_ids": ["c1-membrane"],
       "section": "1.1",
       "topic": "Cell membrane",
       "question": "What is selective permeability?",
@@ -140,7 +166,7 @@
       "subsection": "1.1",
       "pages": [4],
       "learning_objectives": ["LO1"],
-      "knowledge_points": ["Selective permeability"],
+      "knowledge_points": ["c1-membrane"],
       "format": "mcq",
       "difficulty": "Foundation",
       "scenario_id": null,
@@ -171,7 +197,7 @@
 }
 ```
 
-可选字符串、列表和映射字段由构建器规范为空值。必填字段为 `id`、`stem`、`options`、`answer`、正数 `marks` 和合法 `pages`。
+题干和四个选项不可为空。分值为正数，缺省为 1，题号缺省沿用题库顺序。每章最多 5,000 张卡和 5,000 道题。用卡片的 `knowledge_ids` 和题目的 `knowledge_points` 指向同章已核实的节点 ID。只有准确匹配时，导图才会提供对应专项练习。旧资料无 ID 时，支持按同一印刷页或非分页材料的相同定位查看相关节点。不能把候选节点当成已经核准的知识关联。
 
 ## 添加或修订章节
 
@@ -193,7 +219,8 @@
 - 导图状态跨刷新保留，两种导出按钮均工作；
 - 闪卡自评和题目选择跨刷新保留，保存、继续、放弃与标签一致；
 - 未完成考试时隐藏反馈；
-- 完整 JSON 备份往返恢复导图、草稿、历史、卡片编辑和主题；
+- 完整 JSON 备份往返恢复导图、草稿、历史、卡片编辑、计划、语言和主题，检查损坏数据、写入失败及跨设备冲突；
+- 验证短练题量、休息日、跨日复习、已掌握条目移出待练，以及从导图进入练习和从解析返回释义；
 - 重复导入历史不增加错题次数；
 - 历史快照、错题本和打印内容在桌面及 360 px 宽度下可读。
 

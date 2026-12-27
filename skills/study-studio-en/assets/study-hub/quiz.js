@@ -1,10 +1,55 @@
 (function () {
   'use strict';
+  const { t, ui } = HubI18n;
 
   const LETTERS = ['A', 'B', 'C', 'D'];
   const copy = value => JSON.parse(JSON.stringify(value));
   const asText = value => value == null ? '' : String(value);
   const array = value => Array.isArray(value) ? value : [];
+
+  function scoreAttempt(questions, state) {
+    const byId = new Map(questions.map(item => [item.id, item]));
+    const ids = state.order || (state.subsetIds?.length ? state.subsetIds : [...byId.keys()]);
+    const items = ids.map(id => {
+      const question = byId.get(id);
+      const selected = Object.hasOwn(state.answers || {}, id) ? state.answers[id] : null;
+      const correct = selected === null ? null : selected === question.answer;
+      return {
+        itemId: id,
+        knowledgeIds: copy(array(question.knowledge_points)),
+        topic: asText(question.topic),
+        section: asText(question.subsection),
+        pages: copy(array(question.pages)),
+        question: asText(question.stem),
+        scenario: question.scenario == null ? null : asText(question.scenario),
+        scenarioTitle: question.scenario_title == null ? null : asText(question.scenario_title),
+        statements: copy(array(question.statements)),
+        options: Object.fromEntries(LETTERS.map(letter => [letter, asText(question.options[letter])])),
+        selected,
+        correct,
+        correctAnswer: question.answer,
+        explanation: asText(question.explanation),
+        optionAnalysis: Object.fromEntries(LETTERS.map(letter => [letter, asText((question.option_analysis || {})[letter])])),
+        steps: copy(array(question.steps)),
+        examTip: asText(question.exam_tip),
+        pitfall: asText(question.pitfall),
+        marks: question.marks,
+        earned: correct ? question.marks : 0
+      };
+    });
+    const earned = items.reduce((sum, item) => sum + item.earned, 0);
+    const max = items.reduce((sum, item) => sum + item.marks, 0);
+    return {
+      mode: state.mode,
+      scoreLabel: `${earned} / ${max} marks`,
+      earned,
+      max,
+      answered: items.filter(item => item.selected !== null).length,
+      correct: items.filter(item => item.correct === true).length,
+      total: items.length,
+      items
+    };
+  }
 
   function mount(api) {
     const container = api.container;
@@ -47,14 +92,15 @@
     function normalise(saved) {
       const input = saved && typeof saved === 'object' ? saved : {};
       const subsetIds = uniqueValid(input.subsetIds, byId);
+      if (array(input.subsetIds).length && !subsetIds.length) throw Error(t('The selected items are no longer available. Your progress is unchanged.'));
       const available = subsetIds.length ? subsetIds : allIds;
       const allowed = new Set(available);
       const order = uniqueValid(input.order, allowed);
       available.forEach(id => { if (!order.includes(id)) order.push(id); });
       const mode = EXAM_MS && !subsetIds.length && input.mode === 'exam' ? 'exam' : 'practice';
-      const answers = {};
-      const checked = {};
-      const flags = {};
+      const answers = Object.create(null);
+      const checked = Object.create(null);
+      const flags = Object.create(null);
       order.forEach(id => {
         if (input.answers && LETTERS.includes(input.answers[id])) answers[id] = input.answers[id];
         if (mode === 'practice' && answers[id] && input.checked && input.checked[id] === true) checked[id] = true;
@@ -89,50 +135,12 @@
       return copy(state);
     }
 
-    function getReport() {
-      const items = state.order.map(id => {
-        const question = byId.get(id);
-        const selected = state.answers[id] || null;
-        const correct = selected === null ? null : selected === question.answer;
-        return {
-          itemId: id,
-          topic: asText(question.topic),
-          section: asText(question.subsection),
-          pages: copy(array(question.pages)),
-          question: asText(question.stem),
-          scenario: question.scenario == null ? null : asText(question.scenario),
-          scenarioTitle: question.scenario_title == null ? null : asText(question.scenario_title),
-          statements: copy(array(question.statements)),
-          options: Object.fromEntries(LETTERS.map(letter => [letter, asText(question.options[letter])])),
-          selected,
-          correct,
-          correctAnswer: question.answer,
-          explanation: asText(question.explanation),
-          optionAnalysis: Object.fromEntries(LETTERS.map(letter => [letter, asText((question.option_analysis || {})[letter])])),
-          steps: copy(array(question.steps)),
-          examTip: asText(question.exam_tip),
-          pitfall: asText(question.pitfall),
-          marks: question.marks,
-          earned: correct ? question.marks : 0
-        };
-      });
-      const earned = items.reduce((sum, item) => sum + item.earned, 0);
-      const max = items.reduce((sum, item) => sum + item.marks, 0);
-      return {
-        mode: state.mode,
-        scoreLabel: `${earned} / ${max} marks`,
-        earned,
-        max,
-        answered: items.filter(item => item.selected !== null).length,
-        correct: items.filter(item => item.correct === true).length,
-        total: items.length,
-        items
-      };
-    }
+    function getReport() { return scoreAttempt(questions, state); }
 
     function source(question) {
       const pages = array(question.pages).join(', ');
-      return `Chapter ${api.chapter.number || api.chapter.id}${question.subsection ? ' · Source section / locator ' + asText(question.subsection) : ''}${pages ? ' · Printed ' + (array(question.pages).length === 1 ? 'page ' : 'pages ') + pages : ''}`;
+      return StudyDashboard.chapterName(api.chapter) + (question.subsection ? ' · ' + t('Source section / locator ') + asText(question.subsection) : '')
+        + (pages ? ' · ' + t('Printed pages ') + pages : '');
     }
 
     function timeText(ms) {
@@ -148,7 +156,7 @@
       const clock = container.querySelector('#qz-clock');
       if (!clock) return;
       const remaining = remainingMs();
-      clock.textContent = remaining === null ? 'Untimed practice' : `${timeText(remaining)} remaining`;
+      clock.textContent = remaining === null ? t('Untimed practice') : ui(`${timeText(remaining)} remaining`, `剩余 ${timeText(remaining)}`);
       clock.classList.toggle('qz-urgent', remaining !== null && remaining <= 300000);
     }
 
@@ -167,17 +175,17 @@
       const section = node('section', null, 'qz-feedback');
       section.id = 'qz-feedback';
       section.setAttribute('aria-labelledby', 'qz-feedback-heading');
-      const heading = node('h3', correct ? `Correct · ${question.marks}/${question.marks} marks` : `Incorrect · 0/${question.marks} marks`, correct ? 'qz-good-text' : 'qz-bad-text');
+      const heading = node('h3', (correct ? t('Correct') : t('Incorrect')) + ' · ' + (correct ? question.marks : 0) + '/' + question.marks + ui(' marks', ' 分'), correct ? 'qz-good-text' : 'qz-bad-text');
       heading.id = 'qz-feedback-heading';
       heading.tabIndex = -1;
-      section.append(heading, node('p', `Your answer: ${selected}. Correct answer: ${question.answer}.`), node('p', question.explanation, 'qz-prose'));
+      section.append(heading, node('p', ui(`Your answer: ${selected}. Correct answer: ${question.answer}.`, `你的答案为 ${selected}，正确答案为 ${question.answer}。`)), node('p', question.explanation, 'qz-prose'));
       const analyses = node('ul', null, 'qz-analysis-list');
       LETTERS.forEach(letter => {
         const item = node('li');
-        item.append(node('strong', `${letter} — ${letter === question.answer ? 'correct' : 'incorrect'}: `), node('span', (question.option_analysis || {})[letter]));
+        item.append(node('strong', `${letter} · ${letter === question.answer ? t('Correct') : t('Incorrect')} `), node('span', (question.option_analysis || {})[letter]));
         analyses.append(item);
       });
-      section.append(node('h4', 'Why each option is right or wrong'), analyses);
+      section.append(node('h4', t('Why each option is right or wrong')), analyses);
       function part(title, content, ordered) {
         if (!content || (Array.isArray(content) && !content.length)) return;
         section.append(node('h4', title));
@@ -187,12 +195,11 @@
           section.append(list);
         } else section.append(node('p', content, 'qz-prose'));
       }
-      part('Worked steps', question.steps, true);
-      part('Common pitfall', question.pitfall);
-      part('Exam technique', question.exam_tip);
-      part('Knowledge points', question.knowledge_points);
-      part('Learning objectives', question.learning_objectives);
-      section.append(node('p', source(question), 'qz-source'));
+      part(t('Worked steps'), question.steps, true);
+      part(t('Common pitfall'), question.pitfall);
+      part(t('Exam technique'), question.exam_tip);
+      if (!api.addConceptLinks?.(section, question.knowledge_points, question)) part(t('Knowledge points'), question.knowledge_points);
+      part(t('Learning objectives'), question.learning_objectives);
       return section;
     }
 
@@ -204,12 +211,12 @@
       const marked = state.order.filter(id => state.flags[id]).length;
       const maximum = state.order.reduce((sum, id) => sum + byId.get(id).marks, 0);
       const bar = node('div', null, 'qz-toolbar');
-      const modeLabel = node('label', 'Mode ', 'qz-mode-label');
+      const modeLabel = node('label', t('Mode '), 'qz-mode-label');
       const mode = node('select');
       mode.id = 'qz-mode';
       mode.dataset.action = 'qz-mode';
-      mode.setAttribute('aria-label', 'Quiz mode');
-      [['practice', 'Practice'], ...(EXAM_MS ? [['exam', 'Exam · ' + examLabel]] : [])].forEach(([value, title]) => {
+      mode.setAttribute('aria-label', t('Quiz mode'));
+      [['practice', t('Practice')], ...(EXAM_MS ? [['exam', t('Exam · ') + examLabel]] : [])].forEach(([value, title]) => {
         const option = node('option', title);
         option.value = value;
         option.selected = value === state.mode;
@@ -222,34 +229,40 @@
       clock.id = 'qz-clock';
       clock.setAttribute('role', 'timer');
       clock.setAttribute('aria-live', 'off');
-      const submitButton = button('Submit and record', 'qz-submit', 'qz-button qz-primary');
+      const submitButton = button(t('Submit and record'), 'qz-submit', 'qz-button qz-primary');
       submitButton.id = 'qz-submit';
       submitButton.disabled = pending || state.submitted;
       bar.append(modeLabel, clock, submitButton);
       wrap.append(bar);
-      const intro = state.subsetIds.length ? `${state.order.length} questions · ${maximum} marks · Wrong-only practice · Untimed` : `${state.order.length} questions · ${maximum} marks`;
-      wrap.append(node('p', intro, 'qz-summary'), node('p', state.mode === 'exam' ? 'Answers and explanations stay hidden until you submit. The clock uses active study time and resumes from your saved position.' : 'Choose an answer, then check it to see the teaching feedback. Checked answers are locked for this attempt.', 'qz-instructions'));
-      const status = node('p', `${answered}/${state.order.length} answered · ${state.order.length - answered} unanswered · ${marked} flagged`, 'qz-progress-text');
+      const intro = ui(`${state.order.length} questions · ${maximum} marks`, `${state.order.length} 道题 · ${maximum} 分`)
+        + (state.subsetIds.length ? ui(' · Focused practice · Untimed', ' · 专项练习 · 不限时') : '');
+      wrap.append(node('p', intro, 'qz-summary'), node('p', state.mode === 'exam' ? t('Answers and explanations stay hidden until you submit. The clock uses active study time and resumes from your saved position.') : t('Choose an answer, then check it to see the teaching feedback. Checked answers are locked for this attempt.'), 'qz-instructions'));
+      const status = node('p', ui(`${answered}/${state.order.length} answered · ${state.order.length - answered} unanswered · ${marked} flagged`, `已答 ${answered} / ${state.order.length} · 未答 ${state.order.length - answered} · 标记 ${marked}`), 'qz-progress-text');
       status.id = 'qz-progress-text';
       wrap.append(status);
       const progress = node('progress');
       progress.id = 'qz-progress';
       progress.max = state.order.length || 1;
       progress.value = answered;
-      progress.setAttribute('aria-label', 'Questions answered');
+      progress.setAttribute('aria-label', t('Questions answered'));
       wrap.append(progress);
-      if (state.timeExpired) wrap.append(node('p', 'Time has expired. Your saved answers are being recorded.', 'qz-expired'));
-      if (state.submitted) wrap.append(node('p', 'Attempt submitted. Your results are available in the attempt history.', 'qz-completed'));
+      if (state.timeExpired) wrap.append(node('p', t('Time has expired. Your saved answers are being recorded.'), 'qz-expired'));
+      if (state.submitted) wrap.append(node('p', t('Attempt submitted. Your results are available in the attempt history.'), 'qz-completed'));
 
       const layout = node('div', null, 'qz-layout');
-      const navigator = node('nav', null, 'qz-navigator');
-      navigator.setAttribute('aria-label', 'Question navigator');
-      navigator.append(node('h3', 'Questions'));
-      const filterLabel = node('label', 'Show ', 'qz-filter-label');
+      const navigator = node('details', null, 'qz-navigator');
+      navigator.open = !narrow.matches || compactNavOpen;
+      navigator.append(node('summary', ui('Question list', '题目列表') + ' · ' + answered + ' / ' + state.order.length));
+      navigator.addEventListener('toggle', () => {
+        if (narrow.matches && navigator.isConnected) compactNavOpen = navigator.open;
+      });
+      navigator.setAttribute('aria-label', t('Question navigator'));
+      navigator.append(node('h3', t('Questions')));
+      const filterLabel = node('label', t('Show '), 'qz-filter-label');
       const filter = node('select');
       filter.id = 'qz-nav-filter';
       filter.dataset.action = 'qz-filter';
-      [['all', 'All questions'], ['unanswered', 'Unanswered'], ['flagged', 'Flagged']].forEach(([value, title]) => {
+      [['all', t('All questions')], ['unanswered', t('Unanswered')], ['flagged', t('Flagged')]].forEach(([value, title]) => {
         const option = node('option', title);
         option.value = value;
         option.selected = state.navFilter === value;
@@ -269,29 +282,29 @@
         jump.classList.toggle('qz-answered', !!state.answers[id]);
         jump.classList.toggle('qz-flagged', !!state.flags[id]);
         if (state.currentId === id) jump.setAttribute('aria-current', 'step');
-        jump.setAttribute('aria-label', `Question ${question.number}, ${state.answers[id] ? 'answered' : 'unanswered'}${state.flags[id] ? ', flagged' : ''}`);
+        jump.setAttribute('aria-label', ui(`Question ${question.number}, ${state.answers[id] ? 'answered' : 'unanswered'}${state.flags[id] ? ', flagged' : ''}`, `第 ${question.number} 题，${state.answers[id] ? '已答' : '未答'}${state.flags[id] ? '，已标记' : ''}`));
         grid.append(jump);
       });
       navigator.append(grid);
-      if (!visible.length) navigator.append(node('p', 'No questions match this filter.', 'qz-empty-filter'));
-      navigator.append(node('p', '✓ Answered · F Flagged. The outline marks your current question.', 'qz-legend'));
+      if (!visible.length) navigator.append(node('p', t('No questions match this filter.'), 'qz-empty-filter'));
+      navigator.append(node('p', t('✓ Answered · F Flagged. The outline marks your current question.'), 'qz-legend'));
       layout.append(navigator);
 
       const question = byId.get(state.currentId);
       const article = node('article', null, 'qz-question');
       article.id = 'qz-question';
       const position = state.order.indexOf(state.currentId);
-      const heading = node('h2', `Question ${question.number}`);
+      const heading = node('h2', ui(`Question ${question.number}`, `第 ${question.number} 题`));
       heading.id = 'qz-question-heading';
       heading.tabIndex = -1;
       article.setAttribute('aria-labelledby', heading.id);
       const headingRow = node('div', null, 'qz-heading-row');
-      headingRow.append(heading, node('span', `${question.marks} ${question.marks === 1 ? 'mark' : 'marks'}`, 'qz-mark'));
-      article.append(headingRow, node('p', `${position + 1} of ${state.order.length} in this attempt · ${question.difficulty || ''}`, 'qz-position'), node('p', question.topic, 'qz-topic'));
+      headingRow.append(heading, node('span', ui(`${question.marks} ${question.marks === 1 ? 'mark' : 'marks'}`, `${question.marks} 分`), 'qz-mark'));
+      article.append(headingRow, node('p', ui(`${position + 1} of ${state.order.length} in this attempt`, `本组第 ${position + 1} / ${state.order.length} 题`) + (question.difficulty ? ' · ' + question.difficulty : ''), 'qz-position'), node('p', question.topic, 'qz-topic'));
       if (question.scenario) {
         const scenario = node('section', null, 'qz-scenario');
         scenario.id = 'qz-scenario';
-        scenario.append(node('h3', question.scenario_title || 'Shared scenario'), node('p', question.scenario, 'qz-prose'));
+        scenario.append(node('h3', question.scenario_title || t('Shared scenario')), node('p', question.scenario, 'qz-prose'));
         article.append(scenario);
       }
       const stem = node('p', question.stem, 'qz-stem');
@@ -309,7 +322,7 @@
       const fieldset = node('fieldset', null, 'qz-options');
       fieldset.id = 'qz-options';
       fieldset.disabled = locked;
-      fieldset.append(node('legend', 'Choose one best answer'));
+      fieldset.append(node('legend', t('Choose one best answer')));
       LETTERS.forEach(letter => {
         const label = node('label', null, 'qz-option');
         const input = node('input');
@@ -324,36 +337,36 @@
         label.classList.toggle('qz-correct-option', revealed && letter === question.answer);
         label.classList.toggle('qz-wrong-option', revealed && input.checked && letter !== question.answer);
         const content = node('span', question.options[letter], 'qz-option-text');
-        if (revealed && (letter === question.answer || input.checked)) content.append(node('span', letter === question.answer ? `Correct answer${input.checked ? ' · your choice' : ''}` : 'Your choice', 'qz-choice-tag'));
+        if (revealed && (letter === question.answer || input.checked)) content.append(node('span', letter === question.answer ? t('Correct answer') + (input.checked ? t(' · your choice') : '') : t('Your choice'), 'qz-choice-tag'));
         label.append(input, node('strong', `${letter}.`, 'qz-letter'), content);
         fieldset.append(label);
       });
       article.append(fieldset);
       const actions = node('div', null, 'qz-actions');
       if (state.mode === 'practice') {
-        const check = button('Check answer', 'qz-check', 'qz-button qz-primary');
+        const check = button(t('Check answer'), 'qz-check', 'qz-button qz-primary');
         check.id = 'qz-check';
         check.disabled = locked || !state.answers[question.id];
         actions.append(check);
       }
-      const clear = button('Clear answer', 'qz-clear');
+      const clear = button(t('Clear answer'), 'qz-clear');
       clear.id = 'qz-clear';
       clear.disabled = locked || !state.answers[question.id];
-      const flag = button(state.flags[question.id] ? 'Remove flag' : 'Flag for review', 'qz-flag');
+      const flag = button(state.flags[question.id] ? t('Remove flag') : t('Flag for review'), 'qz-flag');
       flag.id = 'qz-flag';
       flag.setAttribute('aria-pressed', String(!!state.flags[question.id]));
       flag.disabled = pending || state.submitted || state.timeExpired;
       actions.append(clear, flag);
       article.append(actions);
       if (revealed) {
-        article.append(node('p', 'This answer is checked and locked for this attempt.', 'qz-locked'), feedback(question));
+        article.append(node('p', t('This answer is checked and locked for this attempt.'), 'qz-locked'), feedback(question));
       }
-      article.append(node('p', source(question) + (question.original ? ' · Original practice question' : ''), 'qz-source'));
+      article.append(node('p', source(question) + (question.original ? t(' · Original practice question') : ''), 'qz-source'));
       const navigation = node('div', null, 'qz-navigation');
-      const previous = button('Previous', 'qz-previous');
+      const previous = button(t('Previous'), 'qz-previous');
       previous.id = 'qz-previous';
       previous.disabled = position <= 0 || pending;
-      const next = button('Next', 'qz-next');
+      const next = button(t('Next'), 'qz-next');
       next.id = 'qz-next';
       next.disabled = position >= state.order.length - 1 || pending;
       navigation.append(previous, node('span', `${position + 1} / ${state.order.length}`, 'qz-navigation-position'), next);
@@ -388,9 +401,9 @@
         render();
         let approved = false;
         try {
-          approved = await api.confirm({ title: 'Submit with unanswered questions?', message: `${unanswered} ${unanswered === 1 ? 'question is' : 'questions are'} unanswered and will earn zero marks. Submit this attempt and record the results?`, confirmLabel: 'Submit and record' });
+          approved = await api.confirm({ title: t('Submit with unanswered questions?'), message: ui(`${unanswered} ${unanswered === 1 ? 'question is' : 'questions are'} unanswered and will earn zero marks. Submit this attempt and record the results?`, `还有 ${unanswered} 道题未答，将按零分计。确定提交并记录成绩吗？`), confirmLabel: t('Submit and record') });
         } catch (_) {
-          if (!destroyed) api.notify('The submission confirmation could not be opened. Please try again.');
+          if (!destroyed) api.notify(t('The submission confirmation could not be opened. Please try again.'));
         }
         if (destroyed || state.submitted) return;
         pending = false;
@@ -403,7 +416,7 @@
       state.submitted = true;
       save();
       render();
-      if (timedOut) api.notify('Time expired. Your saved answers have been submitted automatically.');
+      if (timedOut) api.notify(t('Time expired. Your saved answers have been submitted automatically.'));
       try {
         await api.onComplete(getReport());
       } catch (_) {
@@ -411,7 +424,7 @@
           state.submitted = false;
           save();
           render();
-          api.notify('The attempt could not be recorded. Your answers are retained; please submit again.');
+          api.notify(t('The attempt could not be recorded. Your answers are retained; please submit again.'));
         }
       }
     }
@@ -430,7 +443,7 @@
       for (const threshold of [300000, 60000]) {
         if (remaining > 0 && remaining <= threshold && !announced.has(threshold)) {
           announced.add(threshold);
-          api.notify(`${timeText(remaining)} remaining in this exam attempt.`);
+          api.notify(ui(`${timeText(remaining)} remaining in this exam attempt.`, `考试还剩 ${timeText(remaining)}。`));
         }
       }
     }
@@ -442,9 +455,9 @@
         render();
         let approved = false;
         try {
-          approved = await api.confirm({ title: 'Start a different mode?', message: 'Changing mode starts a new attempt and clears the answers, checks and flags in this draft. Existing history is unchanged.', confirmLabel: 'Change mode and restart' });
+          approved = await api.confirm({ title: t('Start a different mode?'), message: t('Changing mode starts a new attempt and clears the answers, checks and flags in this draft. Existing history is unchanged.'), confirmLabel: t('Change mode and restart') });
         } catch (_) {
-          if (!destroyed) api.notify('The mode confirmation could not be opened. Please try again.');
+          if (!destroyed) api.notify(t('The mode confirmation could not be opened. Please try again.'));
         }
         if (destroyed || state.submitted) return;
         pending = false;
@@ -453,9 +466,9 @@
       }
       api.onRestart();
       state.mode = nextMode;
-      state.answers = {};
-      state.checked = {};
-      state.flags = {};
+      state.answers = Object.create(null);
+      state.checked = Object.create(null);
+      state.flags = Object.create(null);
       state.currentId = state.order[0];
       state.navFilter = 'all';
       state.examBaselineMs = nextMode === 'exam' ? elapsed() : null;
@@ -465,7 +478,7 @@
       save();
       render();
       focus('#qz-question-heading');
-      api.notify(nextMode === 'exam' ? `Exam started. You have ${examLabel} of active study time.` : 'Untimed practice started.');
+      api.notify(nextMode === 'exam' ? ui(`Exam started. You have ${examLabel} of active study time.`, `考试已开始，实际作答时长为 ${examLabel}。`) : t('Untimed practice started.'));
     }
 
     function onClick(event) {
@@ -473,7 +486,7 @@
       if (!target || !container.contains(target) || target.disabled) return;
       const action = target.dataset.action;
       if (action === 'qz-submit') { void submit(state.timeExpired); return; }
-      if (action === 'qz-jump') { navigate(target.dataset.questionId); return; }
+      if (action === 'qz-jump') { compactNavOpen = false; navigate(target.dataset.questionId); return; }
       const position = state.order.indexOf(state.currentId);
       if (action === 'qz-previous') { if (position > 0) navigate(state.order[position - 1]); return; }
       if (action === 'qz-next') { if (position < state.order.length - 1) navigate(state.order[position + 1]); return; }
@@ -505,12 +518,19 @@
       save(); render(); focus(`#qz-option-${target.value}`);
     }
 
-    const validData = questions.length > 0 && byId.size === questions.length && questions.every(question => typeof question.id === 'string' && LETTERS.includes(question.answer) && [1, 2].includes(question.marks) && question.options && LETTERS.every(letter => typeof question.options[letter] === 'string') && typeof question.stem === 'string');
+    const validData = questions.length > 0 && byId.size === questions.length && questions.every(question => typeof question.id === 'string' && LETTERS.includes(question.answer) && Number.isFinite(question.marks) && question.marks > 0 && question.options && LETTERS.every(letter => typeof question.options[letter] === 'string') && typeof question.stem === 'string');
     if (!validData) {
-      container.replaceChildren(node('p', 'The chapter questions could not be loaded. Return to the study hub and reopen this chapter.', 'qz-error'));
+      container.replaceChildren(node('p', t('The chapter questions could not be loaded. Return to the study hub and reopen this chapter.'), 'qz-error'));
       return { getState, getReport: () => null, destroy() { destroyed = true; } };
     }
 
+    const narrow = matchMedia('(max-width:760px)');
+    let compactNavOpen = false;
+    const resizeNav = () => {
+      const nav = container.querySelector('.qz-navigator');
+      if (nav) nav.open = !narrow.matches || compactNavOpen;
+    };
+    narrow.addEventListener('change', resizeNav);
     container.addEventListener('click', onClick);
     container.addEventListener('change', onChange);
     save();
@@ -520,15 +540,17 @@
     return {
       getState,
       getReport,
+      isBusy: () => pending || state.submitted || state.timeExpired,
       destroy() {
         destroyed = true;
         window.clearInterval(timer);
         window.clearTimeout(initialTick);
+        narrow.removeEventListener('change', resizeNav);
         container.removeEventListener('click', onClick);
         container.removeEventListener('change', onChange);
       }
     };
   }
 
-  window.HubModules.quiz = { mount };
+  window.HubModules.quiz = { mount, scoreAttempt };
 }());

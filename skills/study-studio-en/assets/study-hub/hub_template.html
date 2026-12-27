@@ -1,5 +1,47 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="__DESCRIPTION__"><title>__DOCUMENT_TITLE__</title><style>__CSS__</style></head><body>
-<header class="hub-header"><button class="hub-brand" id="hub-brand" aria-label="__HOME_LABEL__"><span>__COURSE_SUBTITLE__</span><strong>__COURSE_TITLE__ Study Hub</strong></button><nav class="hub-nav" aria-label="Main navigation"><button id="nav-home">Home</button><button id="nav-history">History</button><button id="nav-mistakes">Mistake notebook</button><button id="nav-data">Data &amp; backup</button><button id="hub-theme" aria-pressed="false">Light theme</button></nav></header>
-<div id="hub-warning" class="hub-warning" role="status" hidden></div><main id="hub-view" class="hub-main" tabindex="-1"></main><footer class="hub-storage" id="hub-storage">Progress is stored in this browser.</footer><div id="hub-toast" class="hub-toast" role="status" aria-live="polite" hidden></div>
-<dialog class="hub-dialog" id="hub-dialog" aria-labelledby="hub-dialog-title"><h2 id="hub-dialog-title"></h2><p id="hub-dialog-message"></p><div class="hub-actions" id="hub-dialog-actions"></div></dialog><input id="hub-import-file" type="file" accept="application/json,.json" hidden><input id="hub-import-history-file" type="file" accept="text/html,.html,.htm" hidden>
-<script type="application/json" id="hub-content">__DATA__</script><script>window.HubModules={};</script>__MODULES__<script>__APP__</script></body></html>
+<!doctype html>
+<!-- Study Hub runtime · https://polyformproject.org/licenses/noncommercial/1.0.0
+Required Notice: Copyright (c) 2026 Moonaria123 (https://github.com/Moonaria123/Codex-Study-Studio)
+-->
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="__DESCRIPTION__">
+<title>__DOCUMENT_TITLE__</title>
+<style>__CSS__</style>
+</head>
+<body>
+<header class="hub-header">
+  <button class="hub-brand" id="hub-brand" aria-label="__HOME_LABEL__">
+    <svg aria-hidden="true" viewBox="0 0 40 40" width="40" height="40" fill="none">
+      <rect width="40" height="40" rx="12" fill="currentColor"/>
+      <path d="M8 12.5c4-1 8-.2 12 2.5 4-2.7 8-3.5 12-2.5V28c-4-1.2-8-.5-12 2-4-2.5-8-3.2-12-2zM20 15v15" stroke="var(--panel)" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <span class="hub-brand-title"><span>__COURSE_SUBTITLE__</span><strong>__COURSE_TITLE__</strong></span>
+  </button>
+  <nav class="hub-nav" id="hub-nav" aria-label="Main navigation">
+    <button id="nav-home">Home</button><button id="nav-plan">Study plan</button>
+    <button id="nav-history">History</button><button id="nav-mistakes">Mistake notebook</button>
+    <button id="nav-data">Data &amp; backup</button>
+  </nav>
+  <div class="hub-options">
+    <button id="hub-language" class="hub-icon-button" type="button">中文</button>
+    <button id="hub-theme" class="hub-icon-button" type="button" aria-pressed="false"></button>
+  </div>
+</header>
+<div id="hub-warning" class="hub-warning" role="status" hidden></div>
+<main id="hub-view" class="hub-main" tabindex="-1"></main>
+<footer class="hub-storage" id="hub-storage">Progress is stored in this browser.</footer>
+<div id="hub-toast" class="hub-toast" role="status" aria-live="polite" hidden></div>
+<dialog class="hub-dialog" id="hub-dialog" aria-labelledby="hub-dialog-title">
+  <h2 id="hub-dialog-title"></h2><p id="hub-dialog-message"></p><div class="hub-actions" id="hub-dialog-actions"></div>
+</dialog>
+<dialog id="concept-dialog" class="hub-dialog" aria-labelledby="concept-title"></dialog>
+<input id="hub-import-file" type="file" accept="application/json,.json" hidden>
+<input id="hub-import-history-file" type="file" accept="text/html,.html,.htm" hidden>
+<script type="application/json" id="hub-content">__DATA__</script>
+<script>window.HubModules={};</script>
+__MODULES__
+<script>__APP__</script>
+</body>
+</html>

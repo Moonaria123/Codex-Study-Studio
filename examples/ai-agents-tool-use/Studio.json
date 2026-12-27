@@ -106,7 +106,7 @@
     "video": "generated; complete decoding and subtitle checks passed; subjective listening not performed",
     "overview": "generated; SVG and PNG visually checked",
     "practicePDF": "generated; 10 original questions and answers, 6 pages checked",
-    "StudyHub": "built; browser regression passed; final chapter-4 identity and backup checks passed"
+    "StudyHub": "v2.0.0 with daily plans, bilingual controls and source-linked practice. The source lesson edition and identifiers are unchanged."
   },
   "productionNotes": [
     "The sample teaches the design and source-described examples, not a runnable provider integration.",
@@ -123,10 +123,11 @@
   },
   "verification": {
     "content": "_studio/content-validation.json",
-    "media": "../../verification/media-verification.json",
-    "hubFunctional": "../../verification/hub-qa.json",
-    "hubFinalIdentity": "../../verification/hub-identity-qa.json",
+    "media": "https://github.com/Moonaria123/Codex-Study-Studio/blob/v2.0.0/verification/media-verification.json",
+    "hubFunctional": "https://github.com/Moonaria123/Codex-Study-Studio/blob/v2.0.0/verification/v2.0.0.json",
+    "hubFinalIdentity": "StudyHub.html.manifest.json",
+    "studyHubV2": "https://github.com/Moonaria123/Codex-Study-Studio/blob/v2.0.0/verification/v2.0.0.json",
     "scope": "Source-grounded lesson sample; technical media checks only, no subjective listening approval.",
-    "youtubePublication": "../../verification/youtube-publication.json"
+    "youtubePublication": "https://github.com/Moonaria123/Codex-Study-Studio/blob/v2.0.0/verification/youtube-publication.json"
   }
 }

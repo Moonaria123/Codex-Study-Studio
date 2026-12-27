@@ -14,6 +14,10 @@ jobs:
         run: python3 scripts/check_repository.py
       - name: Check node explanations and source validation
         run: python3 scripts/test_node_details.py
+      - name: Check course upgrades and daily study plans
+        run: |
+          python3 scripts/test_hub_upgrade.py
+          node --test scripts/test_planner.cjs
       - name: Check shared browser runtime syntax
         run: |
           for file in skills/study-studio-en/assets/study-hub/*.js; do

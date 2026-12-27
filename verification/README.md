@@ -2,11 +2,17 @@
 
 This record distinguishes source checks, executable checks and production limits. The public example uses Microsoft's **AI Agents for Beginners: Tool Use Design Pattern**, with the exact source revision recorded in its [Studio.json](../examples/ai-agents-tool-use/Studio.json).
 
+## v2.0.0 — Daily study plans and linked practice
+
+The [v2.0.0 verification record](v2.0.0.json) covers the release build, the two language packages and the public AI Agent example. Browser tests use fresh profiles, synthetic answers and controlled dates. Upgrade tests use the previous public lesson. The lesson edition is independent of the runtime version. The [release](https://github.com/Moonaria123/Codex-Study-Studio/releases/tag/v2.0.0) and [GitHub Actions](https://github.com/Moonaria123/Codex-Study-Studio/actions) provide publication and deployment status.
+
+The next sections preserve the original v1.0.0 publication record and earlier verification evidence.
+
 ## New repository baseline: v1.0.0
 
 The new public repository starts a separate release sequence at **v1.0.0** on 5 November 2026. Its learning runtime, chapter data and media are preserved from legacy commit `4ac1034000d4151bc9cfbdc611f794a396fe0a8e`. The changes concern publication identity, licensing notices, packaging and verification documentation. This new v1.0.0 is not the legacy MIT release with the same tag name. See [LICENSING.md](../LICENSING.md) for existing rights and third-party licences.
 
-Each skill ZIP includes `LICENSE`, `LICENSING.md` and a self-contained `NOTICE.md`. The example ZIP includes `PROJECT-LICENSE.txt`, `LICENSING.md`, `PROJECT-NOTICE.md` and Microsoft's separate MIT notice. The release check requires every archive to retain the original author's `Required Notice:` line. Current local checks are recorded in [relaunch-v1.0.0.json](relaunch-v1.0.0.json).
+Each skill ZIP includes `LICENSE`, `LICENSING.md` and a self-contained `NOTICE.md`. The example ZIP includes `PROJECT-LICENSE.txt`, `LICENSING.md`, `PROJECT-NOTICE.md` and Microsoft's separate MIT notice. The release check requires every archive to retain the original author's `Required Notice:` line. The v1.0.0 local checks are recorded in [relaunch-v1.0.0.json](relaunch-v1.0.0.json).
 
 [Final publication verification](relaunch-publication.json) confirms the new public and legacy private repository IDs, successful v1.0.0 release and Pages workflows, and byte-for-byte parity for four release assets and seven hosted files. The new repository has main-branch protection against force pushes and deletion, resolved-conversation requirements enforced for administrators, a read-only default Actions token, secret protection and push protection. Pages serves `main:/docs` with HTTPS enforced. This post-publication evidence is committed separately; the v1.0.0 tag and release assets remain unchanged.
 
@@ -37,6 +43,9 @@ History export mixed `dateStyle`/`timeStyle` with `timeZoneName`, an unsupported
 ```sh
 python scripts/check_repository.py
 python scripts/test_node_details.py
+python scripts/test_hub_upgrade.py
+node --test scripts/test_planner.cjs
+node scripts/qa_planner.cjs
 python examples/ai-agents-tool-use/_studio/validate_content.py
 node scripts/qa_node_details.cjs
 node scripts/qa_hub.cjs

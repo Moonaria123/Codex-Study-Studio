@@ -29,7 +29,7 @@ Clearly distinguish:
 
 Never imply that an original question, chapter allocation or practice weighting is official. Preserve official terminology and spelling. Define acronyms on first use and use the same term consistently across the review, slides, script, video, overview and practice set.
 
-Follow the established course language or the user's explicit choice; for a new general book with no language preference, retain its principal language and official examination terminology. Keep the requested language consistent across slides, narration and subtitles. Do not silently translate or bilingualise a course with an explicit language requirement. The bundled hub’s English interface does not determine the language of teaching content.
+Follow the established course language or the user's explicit choice. For a new general book with no language preference, retain its principal language and official examination terminology. Keep slides, narration and subtitles consistent. The learner can switch the hub controls between English and Simplified Chinese without changing the language of the material.
 
 ## Lecture presentation
 

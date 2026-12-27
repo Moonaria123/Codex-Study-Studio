@@ -1,0 +1,155 @@
+{
+  "version": "2.0.0",
+  "verifiedAtUtc": "2026-12-27T15:18:05.254571+00:00",
+  "scope": "Pre-publication checks of the v2.0.0 release files. Live publication and deployment status are recorded by GitHub Actions.",
+  "status": "PASS",
+  "course": "study-studio-ai-agents-tool-use",
+  "lessonEdition": "2026-11-02.2",
+  "sourceRevision": "f09e94ffe170f8af6d3db7c42987bbe4db227723",
+  "publicExample": {
+    "lesson": 4,
+    "mapNodes": 17,
+    "cardsLinkedToMap": 12,
+    "questionsLinkedToMap": 10,
+    "unchangedSourceAndMedia": true,
+    "contentChecks": [
+      "unique_node_ids",
+      "unique_card_ids",
+      "unique_question_ids",
+      "complete_question_options_and_analysis",
+      "original_questions_with_locators",
+      "all_knowledge_ids_on_slides",
+      "all_knowledge_ids_in_cards",
+      "all_knowledge_ids_in_questions",
+      "all_knowledge_ids_on_map",
+      "all_nodes_have_substantive_details",
+      "all_nodes_have_frozen_source_indexes",
+      "slide_bullet_limits",
+      "source_ranges_valid",
+      "thinking_pause_precedes_solution",
+      "public_timezone_utc",
+      "available_original_hashes_match",
+      "no_protective_disclaimers",
+      "public_lesson_identity"
+    ],
+    "sourceScope": "The bundled excerpts and source hashes were checked. The original source review remains recorded separately."
+  },
+  "files": {
+    "docs/index.html": "86aa4d29ddc240eea9d6bce959ea7b4f27188016a5b8f130e2dbac9da55240a3",
+    "docs/zh.html": "7776deada1a04c2ed674060533b55ffebbc2562e97814e1607a6c28b552eafd2",
+    "docs/demo/StudyHub.html": "b0c638cef0b1225c5acb1ca4ac0dbafea460e728e2f61c3b8d51a4bc654efbea",
+    "docs/assets/site.css": "26c1034a0d21630c8e961279ea00db35e18f4d168930a6d4204dcbd6108322c4",
+    "docs/downloads/SHA256SUMS.txt": "709fa6600454593b6ea1c9d3a4db449c748fbaf994ea423c9375688fd4b9876a",
+    "README.md": "00b95a024c5e0109b1d4b0183fdc657358d39320621475049d282b59c0c2b113",
+    "README.zh-CN.md": "1c77c1a5cdeebc0ba792e41a86b6ff6284f93a8632b102e1980f04c711d66d72"
+  },
+  "archives": {
+    "study-studio-en.zip": {
+      "sha256": "9540f4a86a5ea0275cfba9512b5977fc1c679e9e6795e697b608983fd859375f",
+      "files": 29,
+      "bytes": 136027
+    },
+    "study-studio-zh.zip": {
+      "sha256": "8e54e67dda0b05d975370038913f6572c467649b368d7afd2d182d51a126ae02",
+      "files": 29,
+      "bytes": 137224
+    },
+    "ai-agents-tool-use-example.zip": {
+      "sha256": "9900afad74884c298be28b855608e2b3533d703da314032bb26b6b06bc74738a",
+      "files": 36,
+      "bytes": 8039291
+    }
+  },
+  "packaging": [
+    "Only the reviewed English and Chinese skill files and public AI Agent lesson were included. No learner backups or study records are part of the example.",
+    "Both extracted skills passed validation and rebuilt the same standalone HTML from the extracted lesson. The three ZIPs were checked against the checksum manifest."
+  ],
+  "unitTests": {
+    "nodeDetails": 5,
+    "hubUpgrades": 7,
+    "studyPlanner": 9
+  },
+  "browser": "Microsoft Edge 159.0.4402.78",
+  "browserTests": {
+    "nodeDetails": 18,
+    "planner": [
+      "plan controls, validation, pace suggestion, limited practice, language switch, concept dialog and score",
+      "Markdown handoff, plan backup, rest day, next-day retry, correction and notebook filter",
+      "same ID with changed wording keeps the old snapshot and offers no full-bank fallback",
+      "invalid plans, dates and card libraries, cancelled import, quota failure on JSON replacement and HTML merge",
+      "second tab cannot silently overwrite a newer plan",
+      "unreadable storage preserved for raw download, merge refused, confirmed full recovery survives reload",
+      "independent Chinese HTML report opens and filters, then merges into an English hub without replacing settings",
+      "map to focused card and back, mobile concept source, map-read flag, Chinese restore and dark mobile layout",
+      "malformed question lists rejected and frozen answers scored despite missing, malformed or stale legacy caches",
+      "out-of-subset answers and completion conflicting with a live exam on another device rejected",
+      "literal source text, details search, fractional marks, sealed exam, expiry on resume and one completion",
+      "no uncaught browser errors or automatic external requests"
+    ],
+    "hub": [
+      "three-module-home",
+      "map-expand-zoom-reload-and-png-svg-download",
+      "flashcard-edit-rating-reload-and-frozen-old-snapshot",
+      "quiz-keep-studying-save-resume-and-checkpoint-deduplication",
+      "completed-score-time-snapshot-and-two-independent-mistake-attempts",
+      "discard-only-removes-draft-and-next-session-is-fresh",
+      "complete-json-backup-fresh-context-round-trip",
+      "duplicate-html-history-import-does-not-inflate-records",
+      "reject-foreign-course-without-state-change",
+      "reject-prototype-key-without-state-change",
+      "reject-malformed-json-without-state-change",
+      "reject-invalid-snapshot-without-state-change",
+      "home-360",
+      "map-360",
+      "flashcards-360",
+      "quiz-360",
+      "mistakes-360",
+      "native-print-action-and-print-css-pdf-with-full-explanations",
+      "no-browser-errors-or-network-requests"
+    ],
+    "showcase": [
+      "published-video-matches-agent-lesson",
+      "index.html-hero-loaded",
+      "index.html-local-assets-and-anchor-targets",
+      "index.html-version-planning-screenshot-and-downloads",
+      "index.html-tool-and-plan-links-without-starting-attempts",
+      "index.html-contents-navigation",
+      "index.html-desktop-layout",
+      "index.html-15-second-video-metadata-and-seek",
+      "index.html-360-navigation-single-line-labels",
+      "index.html-360-layout",
+      "index.html-language-switch",
+      "zh.html-hero-loaded",
+      "zh.html-local-assets-and-anchor-targets",
+      "zh.html-version-planning-screenshot-and-downloads",
+      "zh.html-tool-and-plan-links-without-starting-attempts",
+      "zh.html-contents-navigation",
+      "zh.html-desktop-layout",
+      "zh.html-15-second-video-metadata-and-seek",
+      "zh.html-360-navigation-single-line-labels",
+      "zh.html-360-heading-no-orphan",
+      "zh.html-360-layout",
+      "zh.html-language-switch",
+      "no-script-errors-missing-resources-or-external-network"
+    ]
+  },
+  "upgrade": {
+    "sourceTag": "v1.0.0",
+    "sourceHtmlSha256": "8348c356bfd3cce4d525f920073b9585bba61525488b39ec924afc9e3768f3bd",
+    "draftsRestored": 2,
+    "snapshotsPreserved": 2,
+    "unchanged": [
+      "course identity",
+      "storage key",
+      "lesson edition",
+      "map nodes and explanations",
+      "source links",
+      "card and question identifiers",
+      "answer keys"
+    ]
+  },
+  "limits": [
+    "Browser tests used isolated profiles with synthetic records, controlled dates and simulated quota failures. Mobile checks used narrow viewports and touch emulation.",
+    "The plan estimates in-hub work. External reading, lesson videos and cloud synchronisation are outside the planner."
+  ]
+}

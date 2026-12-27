@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const input = path.resolve(process.argv[2] || path.join(root, 'examples/ai-agents-tool-use/StudyHub.html'));
 const output = path.resolve(process.env.QA_OUTPUT || path.join(root, 'verification/hub-qa'));
 const identityOnly = process.env.QA_SCOPE === 'identity';
-const resultFile = path.join(root, identityOnly ? 'verification/hub-identity-qa.json' : 'verification/hub-qa.json');
+const resultFile = process.env.QA_RESULT || path.join(root, identityOnly ? 'verification/hub-identity-qa.json' : 'verification/hub-qa.json');
 const channel = process.env.BROWSER_CHANNEL || (process.platform === 'win32' ? 'msedge' : '');
 const evidence = { status: 'RUNNING', input: path.relative(root, input).replaceAll('\\', '/'), channel: channel || 'chromium', checks: [], errors: [], externalRequests: [] };
 let browser, currentPage;

@@ -3,7 +3,7 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 [![Noncommercial licence; commercial use requires permission](https://img.shields.io/badge/license-PolyForm%20Noncommercial-f59e0b?style=flat-square)](LICENSING.md)
-[![Latest version](https://img.shields.io/github/v/tag/Moonaria123/Codex-Study-Studio?style=flat-square&color=2563eb)](https://github.com/Moonaria123/Codex-Study-Studio/tags)
+[![Latest version](https://img.shields.io/github/v/tag/Moonaria123/Codex-Study-Studio?style=flat-square&color=2563eb)](https://github.com/Moonaria123/Codex-Study-Studio/releases/latest)
 [![Package checks](https://github.com/Moonaria123/Codex-Study-Studio/actions/workflows/validate.yml/badge.svg)](https://github.com/Moonaria123/Codex-Study-Studio/actions/workflows/validate.yml)
 [![Examined in Codex](https://img.shields.io/badge/Examined%20in-Codex-10a37f?style=flat-square)](verification/README.md)
 [![English and Chinese skills](https://img.shields.io/badge/skills-English%20%2B%20Chinese-7c3aed?style=flat-square)](#install--four-ways)
@@ -17,9 +17,11 @@ Codex Study Studio is a source-available skill for **Codex** that turns your cho
 >
 > That's why I built Study Studio: to turn agents such as Codex, with their contextual memory and processing power, into **your own teacher and study partner**—so you have a path to follow and support along the way.
 
-Use it to understand a difficult chapter, practise what you have learnt, or prepare teaching materials from the same source. It comes with English and Chinese skill instructions and works across subjects.
+**Have ten minutes today?** Set your pace in Study Studio v2.0.0. Start with a short task, look up a difficult concept in the book and practise it again. A study summary tells Codex where you got stuck so your next tutorial can start there.
 
-**[Try the study hub](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html)** · **[Install the skill](#install--four-ways)** · [Watch a full sample lesson](https://www.youtube.com/watch?v=aLF_IylZ3y8)
+**[Try the live study hub](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html)** · **[Make a study plan](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html#plan)** · [Install the skill](#install--four-ways) · [Watch the lesson](https://www.youtube.com/watch?v=aLF_IylZ3y8)
+
+[Download v2.0.0](https://github.com/Moonaria123/Codex-Study-Studio/releases/tag/v2.0.0) · [Offline example](https://github.com/Moonaria123/Codex-Study-Studio/releases/download/v2.0.0/ai-agents-tool-use-example.zip) · [Upgrade a hub](#upgrade-a-hub) · [Release checks](verification/v2.0.0.json)
 
 <p align="center"><a href="https://moonaria123.github.io/Codex-Study-Studio/"><img src="docs/assets/hero.png" alt="Codex Study Studio turns one source into chapter reviews, lessons, visuals and interactive practice." width="100%"></a></p>
 
@@ -30,7 +32,7 @@ Use it to understand a difficult chapter, practise what you have learnt, or prep
 - [Who is it for?](#who-is-it-for)
 - [How it works](#how-it-works)
 - [What you can make](#what-you-can-make)
-- [Your study hub, in use](#your-study-hub-in-use)
+- [Your study hub, in use](#your-study-hub-in-use) · [Upgrade a hub](#upgrade-a-hub)
 - [Install — four ways](#install--four-ways)
 - [Start your first studio](#start-your-first-studio)
 - [Example library](#example-library)
@@ -94,27 +96,46 @@ Choose individual modules or request the full set. Each serves a different part 
 | **Narrated lesson** | Follow the explanation as a video, with worked steps and pauses to think before answers. | A teaching video, narration script and subtitles. |
 | **Knowledge overview** | See how the ideas connect and return to the chapter's structure during revision. | A visual overview in SVG and PNG. |
 | **Practice and answers** | Apply the source concepts and learn from the reasoning behind each answer. | A printable practice PDF with explanations and source references. |
-| **Interactive Study Hub** | Switch between maps, recall and practice in one place, and keep a record of your learning. | One `StudyHub.html` with mind maps, flashcards, quizzes and learning records. |
+| **Daily plan** | Decide what fits your next study session and see what is due this week. | A seven-day forecast, short practice sets and a first-pass pace check. |
+| **Interactive Study Hub** | Trace a missed answer to the source and practise related items. | One offline `StudyHub.html` with bilingual controls, maps, flashcards, quizzes and a mistake notebook. |
+| **Tutor handoff** | Continue a conversation about the exact concept that caused trouble. | A Markdown summary of the plan, progress, topics and source locators. |
 
 The workflow keeps subject knowledge tied to your chosen source. Official materials guide learning requirements; original questions and examples are labelled and derived from the source concepts. [Inspect the sample review](examples/ai-agents-tool-use/Chapter%2004%20-%20Tool%20Use/CharpterReview.md) to see that connection.
 
 ## Your study hub, in use
 
-The finished hub opens in a browser, online or from a downloaded HTML file. It brings the learning activities together:
+[Open the AI Agent lesson](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html) or [download the offline example](https://github.com/Moonaria123/Codex-Study-Studio/releases/download/v2.0.0/ai-agents-tool-use-example.zip), unzip it and open `StudyHub.html`. No account is needed. The online demo and your offline file keep separate records.
 
-1. **Explore and understand.** Choose a chapter and navigate its mind map. **Double-click any node to read its detailed explanation and source index**: book title, edition, section, printed pages and PDF file pages where applicable. Open the linked source when you want to read further. Touchscreen double-tap and keyboard Shift+Enter also work. The hub remembers your map view and exports PNG or SVG.
-2. **Check your recall.** Reveal flashcard answers, rate what you know, filter the library and edit cards to suit your revision.
-3. **Apply what you learnt.** Take four-option quizzes in practice mode, or use timed exam mode when configured. Save an unfinished attempt and return to it later.
-4. **Learn from mistakes.** Review submitted answers and explanations, compare attempt histories and print a mistake notebook for focused revision.
-5. **Continue next time.** Progress stays in the current browser. Export a complete JSON backup to restore it when you move to another browser or device.
+[![Today’s study in v2.0.0. A 15-minute session with a map, eight cards and two questions.](docs/assets/study-today-en.png)](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html)
 
-**[Try this learning loop in the demo →](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html)**
+1. **Set your pace.** Pick the days you study, a daily budget of 5–180 minutes, a focus and an optional target date. In a longer course you can narrow the plan to one chapter. The seven-day view updates after you practise. Time estimates cover work in the hub.
+2. **Start where you left off.** Home prioritises a saved session. With no draft, the sample’s 15-minute plan starts with a map, eight recall cards and two questions. You can always choose any chapter or tool.
+3. **Follow a concept.** Double-click a node, double-tap it or press Shift+Enter to see the explanation, source edition and locator. Start a linked exercise from there. Reveal a card or check a practice answer to revisit the explanation without leaving the attempt.
+4. **Return to what needs work.** The notebook separates active mistakes from corrected and superseded items. The plan brings missed items back from the next study day and spaces out successful reviews. Unsubmitted exams stay out of the recommendations.
+5. **Continue with Codex.** Download a study summary from **Study plan**. Give it to Codex with your source and ask for one question at a time. Your answers and unsubmitted exam details are left out.
+
+```text
+Use $study-studio-en with this study summary and the designated book.
+I have ten minutes. Pick one topic I struggled with, ask a question
+and wait for my answer. Then show me the step I missed and its source.
+```
+
+## Upgrade a hub
+
+Export a complete JSON backup in the original browser first. If you have the course registry, rebuild from it to keep the richest source links. With only a compatible single-file hub, run the following from this checkout or ask Codex to upgrade a copy.
+
+```sh
+python skills/study-studio-en/scripts/build_study_hub.py --upgrade-from OldHub.html --check
+python skills/study-studio-en/scripts/build_study_hub.py --upgrade-from OldHub.html --output NewHub.html
+```
+
+Open the new copy, import the backup, then verify the saved session and a source link. The original file is preserved. See the [upgrade guide](skills/study-studio-en/references/interactive-hub.md#upgrade-an-existing-hub) for early editions with missing metadata.
 
 ## Install — four ways
 
-**Recommended: ask Codex to install it using method 1.** Use a ZIP for manual installation, clone the repository to customise it, or call the bundled installer from your terminal.
+**For a first installation, ask Codex using method 1.** For a specific copy of v2.0.0, use the [verified release files](https://github.com/Moonaria123/Codex-Study-Studio/releases/tag/v2.0.0) or the commands below. If you already have a hub, [back up your progress before upgrading](#upgrade-a-hub).
 
-Choose `study-studio-en` for English instructions or `study-studio-zh` for Chinese instructions. Both packages contain the same runtime and can coexist. The bundled study-hub interface is English; requesting another interface language requires a separate localisation pass.
+Choose `study-studio-en` for English instructions or `study-studio-zh` for Chinese instructions. Both packages contain the same runtime and can coexist. The v2 hub lets you switch between English and Simplified Chinese independently of the language of the material.
 
 
 ### 1. Ask Codex to install it
@@ -123,7 +144,7 @@ Paste this into Codex, which includes the built-in skill installer:
 
 ```text
 Use $skill-installer to install the skill from
-https://github.com/Moonaria123/Codex-Study-Studio/tree/main/skills/study-studio-en
+https://github.com/Moonaria123/Codex-Study-Studio/tree/v2.0.0/skills/study-studio-en
 ```
 
 For Chinese, replace the last path with `skills/study-studio-zh`.
@@ -131,7 +152,7 @@ For Chinese, replace the last path with `skills/study-studio-zh`.
 <details>
 <summary>2. Download a ready-to-use ZIP</summary>
 
-Download [the English skill ZIP](https://moonaria123.github.io/Codex-Study-Studio/downloads/study-studio-en.zip) or [the Chinese skill ZIP](https://moonaria123.github.io/Codex-Study-Studio/downloads/study-studio-zh.zip). Extract the top-level skill folder into your skills directory:
+Download [the English skill ZIP](https://github.com/Moonaria123/Codex-Study-Studio/releases/download/v2.0.0/study-studio-en.zip) or [the Chinese skill ZIP](https://github.com/Moonaria123/Codex-Study-Studio/releases/download/v2.0.0/study-studio-zh.zip). Extract the top-level skill folder into your skills directory.
 
 | Platform | Default directory |
 |---|---|
@@ -139,7 +160,7 @@ Download [the English skill ZIP](https://moonaria123.github.io/Codex-Study-Studi
 | macOS / Linux | `~/.codex/skills/` |
 | Custom Codex home | `$CODEX_HOME/skills/` |
 
-The result should be `.../skills/study-studio-en/SKILL.md` (or `study-studio-zh/SKILL.md`). Keep an existing installation backed up; do not merge folders blindly.
+Check the ZIP against [SHA256SUMS.txt](https://github.com/Moonaria123/Codex-Study-Studio/releases/download/v2.0.0/SHA256SUMS.txt). The result should be `.../skills/study-studio-en/SKILL.md` (or `study-studio-zh/SKILL.md`). Keep an existing installation backed up; do not merge folders blindly.
 
 </details>
 
@@ -147,7 +168,7 @@ The result should be `.../skills/study-studio-en/SKILL.md` (or `study-studio-zh/
 <summary>3. Clone and use the local installer</summary>
 
 ```sh
-git clone https://github.com/Moonaria123/Codex-Study-Studio.git
+git clone --branch v2.0.0 --depth 1 https://github.com/Moonaria123/Codex-Study-Studio.git
 cd Codex-Study-Studio
 python scripts/install.py --language en
 ```
@@ -163,7 +184,7 @@ macOS / Linux:
 
 ```sh
 python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
-  --repo Moonaria123/Codex-Study-Studio --path skills/study-studio-en
+  --repo Moonaria123/Codex-Study-Studio --ref v2.0.0 --path skills/study-studio-en
 ```
 
 Windows PowerShell:
@@ -171,7 +192,7 @@ Windows PowerShell:
 ```powershell
 $codexRoot = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
 python (Join-Path $codexRoot 'skills/.system/skill-installer/scripts/install-skill-from-github.py') `
-  --repo Moonaria123/Codex-Study-Studio --path skills/study-studio-en
+  --repo Moonaria123/Codex-Study-Studio --ref v2.0.0 --path skills/study-studio-en
 ```
 
 This method requires the bundled installer to be present. After installation, invoke the skill on your next Codex turn; if it is not discovered, start a new chat.
@@ -210,7 +231,7 @@ To keep going, ask Codex to add Chapter 2 to the same course and hub, preserving
 
 | Explore | Open |
 |---|---|
-| Complete offline sample | [Download the sample ZIP](https://moonaria123.github.io/Codex-Study-Studio/downloads/ai-agents-tool-use-example.zip) |
+| Complete offline sample | [Download the sample ZIP](https://github.com/Moonaria123/Codex-Study-Studio/releases/download/v2.0.0/ai-agents-tool-use-example.zip) |
 | Interactive mind map, flashcards and quiz | [Live StudyHub](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html) |
 | Reading plan and official course outcomes | [Outline](examples/ai-agents-tool-use/Outline.md) · [Syllabus](examples/ai-agents-tool-use/Syllabus.md) |
 | Source-grounded teaching foundation | [Chapter review](examples/ai-agents-tool-use/Chapter%2004%20-%20Tool%20Use/CharpterReview.md) · [Source excerpt](examples/ai-agents-tool-use/Chapter%2004%20-%20Tool%20Use/Chapter_Source.md) |
@@ -231,7 +252,7 @@ To keep going, ask Codex to add Chapter 2 to the same course and hub, preserving
 | **Build a study hub** | Python 3.10+ with IANA time-zone data; the builder uses the standard library. PDF splitting also needs `pypdf` or an available equivalent. |
 | **Produce slides, PDFs or video** | Suitable rendering, speech synthesis and video encoding tools. No paid provider is mandatory; available tools determine the production route. |
 
-Learning records are local to the browser and origin. The live website and a downloaded copy have separate storage. Use **Data & backup → complete JSON** to move records into the same course on another browser or device. A readable HTML history report is also available; use JSON for complete recovery.
+Progress stays in the current browser. A downloaded file and a hosted copy can have separate records. Use **Data & backup → Export complete backup (JSON)** to move your plan, map views, drafts, card edits, history and preferences. An HTML report lets you read and merge history. A Markdown summary helps a tutor pick up a session. Only the JSON backup restores your complete workspace.
 
 ## Common questions
 
@@ -245,7 +266,7 @@ The finished study hub works offline and stores progress locally. Creating resou
 
 **Can I use another subject or language?**
 
-Yes. The skill is not tied to a course or exam. English and Chinese packages provide the same workflow; choose the language of the learning content in your request. The bundled hub interface is English. Another interface language requires a separate localisation and verification pass.
+Yes. The skill is not tied to a course or exam. English and Chinese packages provide the same workflow; choose the language of the learning content in your request. Switch the controls between English and Simplified Chinese at any time. The book, examples and answers stay in their original language.
 
 **What does the sample demonstrate?**
 
@@ -269,23 +290,17 @@ verification/          Checks, scope and production limitations
 
 ## Licence and attribution
 
-This repository's **v1.0.0** is licensed under **[PolyForm Noncommercial 1.0.0](LICENSE)**. Commercial use outside its permissions requires **prior written authorisation from Moonaria123**; see [licensing and commercial enquiries](LICENSING.md). When redistributing Study Studio-owned material covered by the project's PolyForm licence, modified or unmodified, you must include the PolyForm terms or URL and preserve every supplied `Required Notice:` line, including the original-author notice in [NOTICE.md](NOTICE.md). A source link alone does not replace that notice. Separately identified third-party material remains governed by its own licence and notice requirements. The project is source-available with noncommercial restrictions. Copies previously obtained from the former repository under MIT retain their original rights; this new v1.0.0 starts a separate release sequence. Microsoft's source material retains its MIT copyright and permission notice. No proprietary textbook is redistributed.
+Study Studio-owned material in this repository is licensed under **[PolyForm Noncommercial 1.0.0](LICENSE)**. Commercial use outside its permissions requires **prior written authorisation from Moonaria123**; see [licensing and commercial enquiries](LICENSING.md). When redistributing Study Studio-owned material covered by the project's PolyForm licence, modified or unmodified, you must include the PolyForm terms or URL and preserve every supplied `Required Notice:` line, including the original-author notice in [NOTICE.md](NOTICE.md). A source link alone does not replace that notice. Separately identified third-party material remains governed by its own licence and notice requirements. The project is source-available with noncommercial restrictions. Copies previously obtained from the former repository under MIT retain their original rights. The current repository began a separate release sequence with v1.0.0. Microsoft's source material retains its MIT copyright and permission notice. No proprietary textbook is redistributed.
 
 Built by [Moonaria123](https://github.com/Moonaria123). Improvements and reproducible bug reports are welcome through [Issues](https://github.com/Moonaria123/Codex-Study-Studio/issues).
 
 ## Roadmap
 
-The current version focuses on turning source material into resources you can study, practise with and teach from. The next steps are to help you decide **what to learn next** and bring the whole learning experience into **one Study Hub application**. These are planned directions for future versions.
+### v2.0.0 — Daily study planning
 
-### v2 — Learning planning
+The [study planner](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html#plan) turns a chapter and your recent results into short sessions, a seven-day forecast and a summary to continue with a tutor. Your schedule and records live in your browser. Each suggestion shows why it is there and can be skipped.
 
-The aim is to give your personal teacher a clearer understanding of your goals, starting point and available time, so it can help you build a realistic path through the material.
-
-- **Plan around your situation.** Use your learning goals, existing knowledge, target date and available study time to shape the sequence and pace.
-- **Turn the route into manageable sessions.** Break chapters and prerequisites into stages, with reading, explanations, practice and revision arranged into daily or weekly tasks.
-- **Adapt as you learn.** Use progress, quiz results and recurring mistakes to suggest changes to the plan, with room to slow down, revisit a topic or move ahead.
-
-The experience we want: open your plan and know what to work on today, why it matters and how it connects to your goal.
+Further work will bring reading, video, prerequisites and learner-defined milestones into the same plan. Today’s estimates cover maps, flashcards and questions.
 
 ### v3 — A unified Study Hub application
 

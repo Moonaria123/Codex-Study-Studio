@@ -1,7 +1,30 @@
 (function () {
   'use strict';
 
-  window.HubModules.mindmap = { mount };
+  const { t, ui, localiseTemplate } = HubI18n;
+  function safeSourceUrl(value) {
+    if (typeof value !== 'string' || !value || value !== value.trim() || /[\u0000-\u001f\\]/.test(value) || value.startsWith('/') || value.startsWith('#') || value.startsWith('?')) return '';
+    try {
+      const parsed = new URL(value, document.baseURI);
+      if (!['http:', 'https:', 'file:'].includes(parsed.protocol)) return '';
+      if (parsed.protocol === 'file:' && /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(value)) return '';
+      return parsed.href;
+    } catch (_error) { return ''; }
+  }
+
+  function describeSource(node, chapter, paragraph, link) {
+    const source = node.source || {};
+    const parts = [StudyDashboard.chapterName(chapter), source.title, source.edition].filter(Boolean);
+    if (node.section) parts.push(t('Section / locator ') + node.section);
+    if (node.pages?.length) parts.push(t('Printed pages ') + node.pages.join(', '));
+    if (source.pdfPages?.length) parts.push(t('PDF file pages ') + source.pdfPages.join(', '));
+    paragraph.textContent = parts.join(' · ');
+    const href = safeSourceUrl(source.url);
+    link.hidden = !href;
+    if (href) link.href = href; else link.removeAttribute('href');
+  }
+
+  window.HubModules.mindmap = { mount, describeSource };
 
   function mount(api) {
     const container = api.container;
@@ -32,15 +55,19 @@
       </header>
       <div class="mm-workspace"><div class="mm-stage" id="mm-stage"><svg id="mm-svg" class="mm-map-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Chapter mind map. Drag to pan; wheel or pinch to zoom." tabindex="0"><g id="mm-scene"></g></svg><div class="mm-hint-strip">Drag to pan · Single-click to expand · Double-click for details · Shift+Enter for details · F to fit</div></div>
       <aside id="mm-details" class="mm-details-panel" aria-labelledby="mm-detail-title" hidden><div class="mm-details-heading"><h3 id="mm-detail-title" tabindex="-1"></h3><button id="mm-close-details" type="button" aria-label="Close concept details">×</button></div><p id="mm-detail-summary" class="mm-detail-summary"></p><section id="mm-detail-explanation-wrap"><h4>Detailed explanation</h4><p id="mm-detail-explanation"></p></section><section id="mm-detail-exam-wrap"><h4>Exam focus</h4><p id="mm-detail-exam"></p></section><section class="mm-source"><h4>Source index</h4><p id="mm-detail-source"></p><a id="mm-detail-source-link" target="_blank" rel="noopener noreferrer" hidden>Open source</a></section></aside></div>`;
+    localiseTemplate(app);
     container.append(app);
     const $ = id => app.querySelector('#mm-' + id);
     const svg = $('svg'), scene = $('scene'), stage = $('stage');
+    const practiceLinks = document.createElement('div');
+    practiceLinks.className = 'concept-links mm-practice';
+    $('details').append(practiceLinks);
     $('title').textContent = chapter.title;
-    $('chapter-label').textContent = `Chapter ${chapterNumber} · Knowledge map`;
+    $('chapter-label').textContent = StudyDashboard.chapterName(chapter) + ui(' · Knowledge map', ' · 知识导图');
 
     const nodes = new Map(), parents = new Map(), branches = new Map(), defaults = new Set();
     function index(node, parent = null, depth = 0, branch = -1) {
-      if (!node || typeof node.id !== 'string' || !node.id || nodes.has(node.id)) throw Error('Every concept needs a unique text ID.');
+      if (!node || typeof node.id !== 'string' || !node.id || nodes.has(node.id)) throw Error(t('Every concept needs a unique text ID.'));
       nodes.set(node.id, node); parents.set(node.id, parent); branches.set(node.id, branch);
       if (depth < 2) defaults.add(node.id);
       for (const [position, child] of (node.children || []).entries()) index(child, node.id, depth + 1, depth === 0 ? position : branch);
@@ -93,7 +120,7 @@
         for (const character of token) { if (measure.measureText(line + character).width > limit) { lines.push(line); line = ''; } line += character; }
       }
       if (line) lines.push(line);
-      return lines.length ? lines : ['Untitled concept'];
+      return lines.length ? lines : [t('Untitled concept')];
     }
     function layout(all = false) {
       const entries = [], links = []; let maxDepth = 0;
@@ -126,7 +153,7 @@
         const hasChildren = !!item.node.children?.length;
         if (interactive) {
           groupNode.setAttribute('tabindex', '0'); groupNode.setAttribute('role', 'button');
-          groupNode.setAttribute('aria-label', `${item.node.label}${hasChildren ? ', ' + (expanded.has(id) ? 'expanded' : 'collapsed') : ''}. Single-click to expand or collapse; double-click or press Shift+Enter for details.`);
+          groupNode.setAttribute('aria-label', item.node.label + (hasChildren ? (expanded.has(id) ? ui(', expanded', '，已展开') : ui(', collapsed', '，已折叠')) : '') + ui('. Double-click or press Shift+Enter for details.', '。双击或按 Shift+Enter 查看详情。'));
           if (hasChildren) groupNode.setAttribute('aria-expanded', String(expanded.has(id)));
         }
         groupNode.append(S('rect', { x: item.x, y: item.y, width: WIDTH, height: item.h, rx: 13, fill: light ? '#ffffff' : '#252c37', stroke: isMatch ? '#ecb85d' : selected === id ? (light ? '#244a70' : '#e3edff') : c, 'stroke-width': isMatch || selected === id ? 3 : 1.4 }));
@@ -142,7 +169,7 @@
     function applyCamera() { scene.setAttribute('transform', `translate(${camera.x} ${camera.y}) scale(${camera.z})`); $('zoom-level').textContent = `${Math.round(camera.z * 100)}%`; }
     function draw() {
       model = layout(); scene.replaceChildren(...createScene(model, true).childNodes); applyCamera(); rememberSize();
-      status(`${model.entries.length} of ${nodes.size} concepts visible`);
+      status(ui(`${model.entries.length} of ${nodes.size} concepts visible`, `当前显示 ${model.entries.length} / ${nodes.size} 个知识点`));
       $('search-previous').disabled = !matches.length; $('search-next').disabled = !matches.length;
     }
     function fit(save = true) {
@@ -162,15 +189,6 @@
       if (!element) return false;
       element.focus({ preventScroll: true }); return true;
     }
-    function safeSourceUrl(value) {
-      if (typeof value !== 'string' || !value || value !== value.trim() || /[\u0000-\u001f\\]/.test(value) || value.startsWith('/') || value.startsWith('#') || value.startsWith('?')) return '';
-      try {
-        const parsed = new URL(value, document.baseURI);
-        if (!['http:', 'https:', 'file:'].includes(parsed.protocol)) return '';
-        if (parsed.protocol === 'file:' && /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(value)) return '';
-        return parsed.href;
-      } catch (_error) { return ''; }
-    }
     function showDetails(id, focus = false) {
       const changedSelection = selected !== id;
       const node = nodes.get(id); selected = id; detailsOpen = true; $('details').hidden = false;
@@ -178,16 +196,8 @@
       const explanation = string(node.details);
       $('detail-explanation-wrap').hidden = !explanation; $('detail-explanation').textContent = explanation;
       $('detail-exam-wrap').hidden = !node.exam; $('detail-exam').textContent = string(node.exam);
-      const source = node.source && typeof node.source === 'object' ? node.source : {};
-      const parts = [`Chapter ${chapterNumber}`];
-      if (source.title) parts.push(string(source.title));
-      if (source.edition) parts.push(string(source.edition));
-      if (node.section) parts.push('Section / locator ' + string(node.section));
-      if (node.pages?.length) parts.push('Printed pages ' + node.pages.join(', '));
-      if (source.pdfPages?.length) parts.push('PDF file pages ' + source.pdfPages.join(', '));
-      $('detail-source').textContent = parts.join(' · ');
-      const href = safeSourceUrl(source.url), link = $('detail-source-link');
-      link.hidden = !href; if (href) link.href = href; else link.removeAttribute('href');
+      describeSource(node, chapter, $('detail-source'), $('detail-source-link'));
+      api.addPracticeLinks?.(practiceLinks, node.id);
       if (changedSelection) $('details').scrollTop = 0;
       if (focus) $('detail-title').focus({ preventScroll: true });
     }
@@ -226,8 +236,8 @@
       const timer = setTimeout(() => { timers.delete(timer); if (pendingTap?.timer === timer) { pendingTap = null; activate(id); } }, DOUBLE_TAP_MS);
       timers.add(timer); pendingTap = { id, timer };
     }
-    function computeMatches() { matches = searchQuery ? [...nodes.values()].filter(node => (string(node.label) + ' ' + string(node.summary) + ' ' + string(node.section)).toLocaleLowerCase().includes(searchQuery)).map(node => node.id) : []; }
-    function searchStatus() { $('search-status').textContent = searchQuery ? (matches.length ? `Match ${matchIndex + 1} of ${matches.length}` : 'No matching concepts') : ''; }
+    function computeMatches() { matches = searchQuery ? [...nodes.values()].filter(node => [node.label, node.summary, node.section, node.details, node.exam, node.source?.title, node.source?.edition].join(' ').toLocaleLowerCase().includes(searchQuery)).map(node => node.id) : []; }
+    function searchStatus() { $('search-status').textContent = searchQuery ? (matches.length ? ui(`Match ${matchIndex + 1} of ${matches.length}`, `匹配 ${matchIndex + 1} / ${matches.length}`) : t('No matching concepts')) : ''; }
     function search() {
       query = $('search').value; searchQuery = query.trim().toLocaleLowerCase(); computeMatches(); matchIndex = matches.length ? 0 : -1;
       if (matches.length) {
@@ -296,7 +306,7 @@
 
     function exported(all) {
       const value = layout(all), root = S('svg', { xmlns: NS, width: Math.ceil(value.width), height: Math.ceil(value.height), viewBox: `0 0 ${value.width} ${value.height}` });
-      root.append(S('title', {}, `${chapter.title} — Chapter ${chapterNumber}`), S('rect', { width: value.width, height: value.height, fill: light ? '#f4f7fb' : '#181b20' }), createScene(value, false));
+      root.append(S('title', {}, `${chapter.title} · ${StudyDashboard.chapterName(chapter)}`), S('rect', { width: value.width, height: value.height, fill: light ? '#f4f7fb' : '#181b20' }), createScene(value, false));
       return { xml: new XMLSerializer().serializeToString(root), width: Math.ceil(value.width), height: Math.ceil(value.height), count: value.entries.length };
     }
     function makeUrl(blob) { const url = URL.createObjectURL(blob); objectUrls.add(url); return url; }
@@ -309,21 +319,21 @@
     async function exportMap(format) {
       const all = $('export-all').checked, value = exported(all), name = `${chapter.downloadPrefix || 'Study'}_Chapter_${chapterNumber}_Mind_Map_${all ? 'Full_Tree' : 'Visible_Branches'}`;
       try {
-        if (format === 'svg') { download(new Blob([value.xml], { type: 'image/svg+xml;charset=utf-8' }), name + '.svg'); status(`SVG exported: ${value.count} concepts · ${value.width} × ${value.height} viewBox.`, true); return; }
-        $('export-png').disabled = true; status('Preparing complete diagram…');
+        if (format === 'svg') { download(new Blob([value.xml], { type: 'image/svg+xml;charset=utf-8' }), name + '.svg'); status(ui(`SVG exported: ${value.count} concepts · ${value.width} × ${value.height} viewBox.`, `SVG 已导出，${value.count} 个知识点 · ${value.width} × ${value.height}。`), true); return; }
+        $('export-png').disabled = true; status(t('Preparing complete diagram…'));
         const scale = Math.min(2, 16000 / value.width, 16000 / value.height, Math.sqrt(40000000 / (value.width * value.height)));
         const width = Math.max(1, Math.floor(value.width * scale)), height = Math.max(1, Math.floor(value.height * scale));
         const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
-        const context = canvas.getContext('2d', { alpha: false }); if (!context) throw Error('Canvas is unavailable.');
+        const context = canvas.getContext('2d', { alpha: false }); if (!context) throw Error(t('Canvas is unavailable.'));
         const url = makeUrl(new Blob([value.xml], { type: 'image/svg+xml;charset=utf-8' }));
         try {
           const image = new Image(); image.src = url; await image.decode(); if (destroyed) return;
           context.drawImage(image, 0, 0, width, height);
-          const blob = await new Promise((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(Error('PNG encoding failed.')), 'image/png'));
+          const blob = await new Promise((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(Error(t('PNG encoding failed.'))), 'image/png'));
           if (destroyed) return;
-          download(blob, name + '.png'); status(`PNG exported: ${width} × ${height} pixels · ${value.count} concepts.`, true);
+          download(blob, name + '.png'); status(ui(`PNG exported: ${width} × ${height} pixels · ${value.count} concepts.`, `PNG 已导出，${width} × ${height} 像素 · ${value.count} 个知识点。`), true);
         } finally { revoke(url); canvas.width = 1; canvas.height = 1; }
-      } catch (error) { if (!destroyed) status(`Export could not finish: ${error.message} Try SVG for the full diagram.`, true); }
+      } catch (error) { if (!destroyed) status(ui(`Export could not finish: ${error.message} Try SVG for the full diagram.`, `无法完成导出。${error.message} 可尝试导出 SVG。`), true); }
       finally { if (!destroyed) $('export-png').disabled = false; }
     }
 

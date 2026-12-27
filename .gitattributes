@@ -8,6 +8,8 @@
 *.json text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+docs/downloads/SHA256SUMS.txt text eol=lf
+VERSION text eol=lf
 *.png binary
 *.gif binary
 *.pptx binary

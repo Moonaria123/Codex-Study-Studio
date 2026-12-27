@@ -9,7 +9,7 @@ Use this reference when the requested Studio Modules include the unified interac
 
 The complete JSON backup is the recovery format. The HTML history archive contains history snapshots only and is an optional reading/merge format.
 
-The bundled interface labels are English. Course content may use the source language, but a non-English interface requires a deliberate localisation pass and the same behavioural and mobile checks; the current builder does not provide automatic UI translation.
+Switch between English and Simplified Chinese in the header. The hub remembers the choice without translating the material, questions or answers. A complete JSON backup includes plan preferences, map reading status and language. The separate HTML report merges history only. A Markdown summary helps a tutor continue the conversation.
 
 Knowledge content in nodes, cards, questions, answers and explanations must be grounded in the target book. An official syllabus may guide coverage, emphasis and assessment format, but must not supply facts absent from the book. Keep source locators and clear original-question labels concise; do not add generic protective disclaimers to learner-facing content.
 
@@ -21,7 +21,30 @@ Keep the hub registry and source JSON inside the course reading folder. Build th
 
 The builder refuses to replace an existing HTML unless --overwrite is supplied. Before overwriting a delivered hub, preserve the previous file in the course backup area and keep its cloud file ID when updating in place is required.
 
-The builder also writes OUTPUT.html.manifest.json with hashes, the storage namespace and chapter/module counts. It uses only the Python standard library.
+First replace `--output ...` with `--check` for a read-only report of missing explanations, source indexes, locators and direct links by chapter and ID. Structural checks cannot establish source fidelity. Verify the teaching content against the designated book. The builder also writes `OUTPUT.html.manifest.json` with hashes, the storage namespace and module counts. Inputs are relative to the registry. External inputs list only a filename and an `external` flag.
+
+## Daily planning and review
+
+The optional registry fields `interfaceLanguage` (`en` or `zh-CN`) and `studyPlan` set initial preferences. Choose the requested interface for a new course. Older registries start in English with a flexible daily estimate of 15 minutes. Learners can edit this in **Study plan**. Every plan field is optional in a registry.
+
+- `dailyMinutes` accepts whole minutes from 5 to 180. `studyDays` is a non-empty set of distinct weekday numbers, Monday 1 to Sunday 7. By default all days are available.
+- Set `chapterId` to an existing chapter to focus the plan. Omit it for the entire course. Other drafts stay available on Home. History and the notebook retain records from all chapters.
+- `focus` accepts `balanced`, `review` (previously studied work only) or `quiz` (questions first). The optional `targetDate` is a real calendar date in `YYYY-MM-DD` format. It counts towards available study time. The pace check estimates first coverage.
+- Days follow the course time zone. A map marked as read, a submitted card rating and an answered question count as 3, 1 and 2 estimated minutes respectively. Each item counts once per day. Unsubmitted exams supply no feedback. Saved work comes first and a planned set never silently replaces a draft.
+- Missed items become eligible the next day. Correct answers and positive self-ratings on distinct days schedule reviews after 1, 3, 7, 14 and then 30 days. Unanswered items are not mistakes. The seven-day forecast uses observed results without guessing future performance. History records actual active time.
+
+The learner can download a summary of preferences, progress and up to 15 weak or due items with available locators. It excludes submitted responses and details of unfinished exams. For the next session see [planning and tutoring](planning-and-tutoring.md).
+
+## Upgrade an existing hub
+
+Prefer the reviewed registry and original JSON. They can retain links absent from an older HTML. With only the single file, run the following commands.
+
+    python "<skill-dir>/scripts/build_study_hub.py" --upgrade-from "<course-dir>/StudyHub.html" --check
+    python "<skill-dir>/scripts/build_study_hub.py" --upgrade-from "<course-dir>/StudyHub.html" --output "<course-dir>/StudyHub-upgraded.html"
+
+The upgrader parses one schema 1 JSON block with `id="hub-content"`, never executes the old scripts and always creates a separate copy. It adjusts relative source paths if the copy changes folders. It cannot reconstruct missing material. If the early shell stored metadata outside the payload, verify the original `courseTitle`, `storageKey`, `timeZone` and `downloadPrefix` before supplying missing fields via `--legacy-settings SETTINGS.json`. Supply a shared `examDurationMinutes` only when verified for the original chapters. Never copy personal settings into the skill.
+
+Export the complete JSON in the original browser, import into the new copy and check the result. Different file paths can have separate storage. Failed imports preserve existing records. Download unreadable original data before restoring a complete backup. A history merge cannot overwrite those records. If two devices have competing final results or a draft and a final result for one session, keep both backups before choosing one complete version.
 
 ## Registry
 
@@ -48,6 +71,8 @@ Registry example:
       "storageKey": "study-studio.sample-biology.v1",
       "downloadPrefix": "Biology",
       "timeZone": "UTC",
+      "interfaceLanguage": "en",
+      "studyPlan": {"dailyMinutes": 20, "studyDays": [1, 3, 5], "focus": "balanced"},
       "chapters": [
         {
           "id": "1",
@@ -88,6 +113,7 @@ Mind-map node IDs and flashcard IDs must be unique within the chapter and stable
       "cards": [
         {
           "id": "C1F01",
+          "knowledge_ids": ["c1-membrane"],
           "section": "1.1",
           "topic": "Cell membrane",
           "question": "What is selective permeability?",
@@ -135,7 +161,7 @@ The bundled quiz renderer supports one answer chosen from exactly four string op
           "subsection": "1.1",
           "pages": [4],
           "learning_objectives": ["LO1"],
-          "knowledge_points": ["Selective permeability"],
+          "knowledge_points": ["c1-membrane"],
           "format": "mcq",
           "difficulty": "Foundation",
           "scenario_id": null,
@@ -165,7 +191,9 @@ The bundled quiz renderer supports one answer chosen from exactly four string op
       ]
     }
 
-Optional string, list and map fields are normalised to empty values by the builder. Required fields are id, stem, options, answer, positive marks, and valid pages.
+Provide `id`, `stem`, `options`, `answer` and an accurate source locator. Use an empty `pages` list for an unpaginated source.
+
+Link a card’s `knowledge_ids` and a question’s `knowledge_points` to verified node IDs in the same chapter. Only direct matches produce practice links from the map. When IDs are missing, related reading may include concepts from the same printed page or, for unpaginated material, an identical locator. These are candidates. Never treat a shared page as a verified concept match. Keep all four options non-empty. Marks default to one and may be any positive finite value. Missing question numbers follow bank order. A chapter supports up to 5,000 cards and 5,000 questions.
 
 ## Adding or revising chapters
 
@@ -187,7 +215,8 @@ At minimum:
 - mind-map state survives reload and both export buttons work;
 - flashcard rating and quiz selection survive reload, save, resume and discard behave as labelled;
 - quiz feedback is hidden during an unfinished exam;
-- complete JSON backup round-trips maps, drafts, history, card edits and theme;
+- complete JSON backup round-trips maps, drafts, history, edits, plan, language and theme, including checks for damaged data, failed writes and conflicting sessions;
+- verify short sets, days off, review after a day boundary, corrected items leaving the active queue, and navigation from map to practice and back to explanations;
 - duplicate history import does not inflate mistakes;
 - history snapshot, mistake notebook and browser print output remain readable at desktop and 360 px width.
 

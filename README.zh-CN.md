@@ -3,11 +3,11 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 [![非商业许可；商业使用须授权](https://img.shields.io/badge/license-PolyForm%20Noncommercial-f59e0b?style=flat-square)](LICENSING.md)
-[![最新版本](https://img.shields.io/github/v/tag/Moonaria123/Codex-Study-Studio?style=flat-square&color=2563eb)](https://github.com/Moonaria123/Codex-Study-Studio/tags)
+[![最新版本](https://img.shields.io/github/v/tag/Moonaria123/Codex-Study-Studio?style=flat-square&color=2563eb)](https://github.com/Moonaria123/Codex-Study-Studio/releases/latest)
 [![技能包自动校验](https://github.com/Moonaria123/Codex-Study-Studio/actions/workflows/validate.yml/badge.svg)](https://github.com/Moonaria123/Codex-Study-Studio/actions/workflows/validate.yml)
 [![Examined in Codex](https://img.shields.io/badge/Examined%20in-Codex-10a37f?style=flat-square)](verification/README.md)
 [![中英文技能包](https://img.shields.io/badge/skills-English%20%2B%20Chinese-7c3aed?style=flat-square)](#installation)
-[![在线体验](https://img.shields.io/badge/demo-try%20it%20online-0f766e?style=flat-square)](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html)
+[![在线体验](https://img.shields.io/badge/demo-try%20it%20online-0f766e?style=flat-square)](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html?lang=zh-CN)
 
 **把一本教材，变成可以学、可以练、可以教的完整课程。**
 
@@ -17,9 +17,11 @@ Codex Study Studio 是一套源码公开、按[许可](LICENSING.md)供非商业
 >
 > 这就是我制作 Study Studio 的初心：借助 Codex 等智能体的上下文记忆与强大处理能力，把它们变成**专属自己的老师和学习伙伴**，让学习有方向，也有人陪着走下去。
 
-你可以用它读懂难学的章节、练习刚学过的知识，也可以基于同一份资料备课。技能提供中英文两套指令，适用于不同学科。
+**今天只剩十分钟，也可以接着学。** 在 Study Studio v2.0.0 里选好时间，就能开始一组短练习。遇到不会的题，从解析回到原书查清楚，再试一次。下次把学习摘要交给 Codex，它就能从你卡住的地方接着讲。
 
-**[直接体验学习网页](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html)** · **[安装技能](#installation)** · [观看完整样例课程](https://www.youtube.com/watch?v=aLF_IylZ3y8)
+**[直接体验学习网页](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html?lang=zh-CN)** · **[制定学习计划](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html?lang=zh-CN#plan)** · [安装技能](#installation) · [观看完整课程](https://www.youtube.com/watch?v=aLF_IylZ3y8)
+
+[下载 v2.0.0](https://github.com/Moonaria123/Codex-Study-Studio/releases/tag/v2.0.0) · [完整离线样例](https://github.com/Moonaria123/Codex-Study-Studio/releases/download/v2.0.0/ai-agents-tool-use-example.zip) · [升级已有网页](#upgrade) · [版本验证](verification/v2.0.0.json)
 
 <p align="center"><a href="https://moonaria123.github.io/Codex-Study-Studio/zh.html"><img src="docs/assets/hero.png" alt="Codex Study Studio：从一本教材，制作章节精读、教学课程、知识图和交互练习。" width="100%"></a></p>
 
@@ -30,7 +32,7 @@ Codex Study Studio 是一套源码公开、按[许可](LICENSING.md)供非商业
 - [适合哪些用户](#audience)
 - [从教材到学习：完整工作流程](#workflow)
 - [各个模块能帮你做什么](#resources)
-- [在学习网页中，你会怎样学习](#study-experience)
+- [在学习网页中，你会怎样学习](#study-experience) · [升级已有网页](#upgrade)
 - [安装：四种方式](#installation)
 - [开始你的第一个学习工作室](#getting-started)
 - [完整样例库](#examples)
@@ -47,7 +49,7 @@ Codex Study Studio 是一套源码公开、按[许可](LICENSING.md)供非商业
 
 [![AI Agent 工具调用教学视频的 15 秒节选，点击观看完整课程](docs/assets/preview.gif)](https://www.youtube.com/watch?v=aLF_IylZ3y8)
 
-**[打开交互式样例](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html)** · **[观看完整视频](https://www.youtube.com/watch?v=aLF_IylZ3y8)** · [浏览全部样例文件](#examples)
+**[打开交互式样例](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html?lang=zh-CN)** · **[观看完整视频](https://www.youtube.com/watch?v=aLF_IylZ3y8)** · [浏览全部样例文件](#examples)
 
 无需安装技能，就能在浏览器里体验成品。样例采用 MIT 许可课节，保留署名并记录了[来源与版本](examples/ai-agents-tool-use/SOURCE.md)，也可直接下载 [15 秒 MP4 预览](docs/demo/Lecture_Preview_15s.mp4)。
 
@@ -104,7 +106,9 @@ AI Agent 课程只是工作流程的一个示例。你的工作室由你选择�
 | **配音教学视频** | 跟随讲解理解知识与解题步骤，在答案揭晓前停下来思考。 | 教学视频、配音讲稿和字幕。 |
 | **知识概览图** | 看见知识之间的联系，复习时快速回到章节结构。 | SVG 和 PNG 格式的可视化概览。 |
 | **练习与答案** | 用题目应用原书概念，从答案解析中理解推理过程。 | 可打印练习 PDF，附解析和来源定位。 |
-| **交互式 Study Hub** | 在同一个入口切换导图、回忆和练习，并保留学习过程。 | 单个 `StudyHub.html`，整合思维导图、闪卡、测验与学习记录。 |
+| **每日学习计划** | 判断今天的时间能做完什么，提前看到本周要复习的内容。 | 七天安排、短练习和首轮学习的时间估算。 |
+| **交互式 Study Hub** | 从错题回到原文，从知识点进入关联练习。 | 一个离线 `StudyHub.html`，含双语界面、导图、闪卡、测验和错题本。 |
+| **接续辅导** | 让老师知道你卡在哪个知识点，下次从那里讲起。 | 一份含计划、进度、薄弱点和来源定位的 Markdown 摘要。 |
 
 工作流程以你指定的原书为知识依据。官方资料用于学习要求映射；原创问题与例子围绕原书概念设计并明确标注。可以打开[样例章节评述](examples/ai-agents-tool-use/Chapter%2004%20-%20Tool%20Use/CharpterReview.md)，查看这些资源如何连接到来源。
 
@@ -112,23 +116,42 @@ AI Agent 课程只是工作流程的一个示例。你的工作室由你选择�
 
 ## 在学习网页中，你会怎样学习
 
-成品学习网页可以在线打开，也可以下载为一个 HTML 文件后在浏览器中使用。一次学习可以这样展开：
+直接[打开 AI Agent 样例](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html?lang=zh-CN)，或下载[离线样例包](https://github.com/Moonaria123/Codex-Study-Studio/releases/download/v2.0.0/ai-agents-tool-use-example.zip)，解压后打开 `StudyHub.html`。无需注册账号。在线演示和离线副本分别保存进度。
 
-1. **从框架深入知识。** 选择章节并浏览思维导图，**双击任意节点即可查看详细释义与来源索引**：书名、版本、小节，以及适用的印刷页码和 PDF 文件页序；需要进一步阅读时，可打开关联原文。也支持触屏双击和键盘 Shift+Enter。网页会记住导图视图，并支持导出 PNG 或 SVG。
-2. **再检验记忆。** 翻看闪卡答案，标记掌握情况，按需筛选卡片，也可以修改卡片内容。
-3. **用练习巩固。** 做四选一测验，或在配置了时限的课程中使用计时考试模式。未完成的练习可以保存，下次继续。
-4. **针对错题复习。** 查看已提交答案和解析，比较历次练习记录，并打印错题本，集中复习薄弱点。
-5. **保留这次进度。** 记录保存在当前浏览器；更换浏览器或设备时，可导出完整 JSON 备份并恢复。
+[![v2.0.0 今日学习。15 分钟内先看导图，回忆 8 张闪卡，再做 2 道题。](docs/assets/study-today-zh-CN.png)](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html?lang=zh-CN)
 
-**[现在就体验这条学习路径 →](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html)**
+1. **安排学习时间。** 选择每周学习日、每天可用的 5 至 180 分钟、学习侧重点和可选的目标日期。多章课程可以只安排某一章。七天计划会在你提交练习后更新。
+2. **从上次进度继续。** 首页优先显示未完成的练习。初次打开样例时，15 分钟可以先看导图、回忆 8 张闪卡，再练 2 道题。每项时间都是估算，也可以自行选章。
+3. **从概念进入练习。** 双击导图节点、在触屏上双击，或按 Shift+Enter 查看详细释义、书籍版本和出处，再进入相关练习。翻开闪卡或核对练习答案后，可以直接查阅知识点，关闭后接着作答。
+4. **把时间用在薄弱点上。** 错题本区分待练、已纠正和已变更的条目。答错的内容次日起进入复习，答对后逐步拉长间隔。未交卷考试的对错不会进入推荐。
+5. **下次请 Codex 接着教。** 在“学习计划”下载摘要，和指定原书一起交给 Codex。摘要不包含作答内容或未交卷考试的明细。
+
+```text
+使用 $study-studio-zh，根据这份学习摘要和指定原书继续辅导。
+今天只有 10 分钟，挑一个我容易错的知识点。
+一次只问一道题，等我回答后，再讲清我漏掉的步骤和原书出处。
+```
+
+<a id="upgrade"></a>
+
+## 升级已有网页
+
+先在原浏览器里导出完整 JSON 备份。有课程注册表时优先用源数据重建，能保留更完整的知识点关联。只有兼容的单文件网页时，可以请 Codex 升级副本，或在仓库根目录运行以下命令。
+
+```sh
+python skills/study-studio-zh/scripts/build_study_hub.py --upgrade-from OldHub.html --check
+python skills/study-studio-zh/scripts/build_study_hub.py --upgrade-from OldHub.html --output NewHub.html
+```
+
+打开新副本后导入备份，检查能否继续上次的作答、打开来源链接。升级会保留原网页。早期版本如缺少设置，参见[升级说明](skills/study-studio-zh/references/interactive-hub.md#升级旧网页)。
 
 <a id="installation"></a>
 
 ## 安装：四种方式
 
-**推荐使用方式 1，让 Codex 帮你安装。** 手动安装可选 ZIP；需要修改技能可克隆仓库；习惯终端操作可直接调用内置安装器。
+**第一次安装，建议用方式 1 直接请 Codex 帮忙。** 也可以从 [v2.0.0 正式版](https://github.com/Moonaria123/Codex-Study-Studio/releases/tag/v2.0.0) 下载指定版本，或用下方的终端命令安装。已有学习网页的用户，请先[备份记录再升级](#upgrade)。
 
-选择 `study-studio-en` 获取英文指令，或选择 `study-studio-zh` 获取中文指令。两个技能包包含相同的运行时代码，可以同时安装。附带学习网页的界面为英文；需要其他界面语言时，须另做本地化。
+选择 `study-studio-en` 获取英文指令，或选择 `study-studio-zh` 获取中文指令。两个技能包包含相同的运行时代码，可以同时安装。v2 网页的中英文操作界面可以随时切换，与课程内容的语言分别设置。
 
 
 ### 1. 请 Codex 帮你安装
@@ -137,7 +160,7 @@ AI Agent 课程只是工作流程的一个示例。你的工作室由你选择�
 
 ```text
 使用 $skill-installer 安装以下技能：
-https://github.com/Moonaria123/Codex-Study-Studio/tree/main/skills/study-studio-zh
+https://github.com/Moonaria123/Codex-Study-Studio/tree/v2.0.0/skills/study-studio-zh
 ```
 
 如需英文版，将末尾路径换成 `skills/study-studio-en`。
@@ -145,7 +168,7 @@ https://github.com/Moonaria123/Codex-Study-Studio/tree/main/skills/study-studio-
 <details>
 <summary>2. 下载开箱即用的 ZIP</summary>
 
-下载 [中文技能 ZIP](https://moonaria123.github.io/Codex-Study-Studio/downloads/study-studio-zh.zip) 或 [英文技能 ZIP](https://moonaria123.github.io/Codex-Study-Studio/downloads/study-studio-en.zip)，将其中最外层的技能文件夹解压到技能目录：
+下载[中文技能 ZIP](https://github.com/Moonaria123/Codex-Study-Studio/releases/download/v2.0.0/study-studio-zh.zip) 或[英文技能 ZIP](https://github.com/Moonaria123/Codex-Study-Studio/releases/download/v2.0.0/study-studio-en.zip)，将最外层的技能文件夹解压到技能目录。
 
 | 平台 | 默认目录 |
 |---|---|
@@ -153,7 +176,7 @@ https://github.com/Moonaria123/Codex-Study-Studio/tree/main/skills/study-studio-
 | macOS / Linux | `~/.codex/skills/` |
 | 自定义 Codex 主目录 | `$CODEX_HOME/skills/` |
 
-最终路径应为 `.../skills/study-studio-zh/SKILL.md`，或 `study-studio-en/SKILL.md`。已有安装请先备份，不要直接混合两个版本的文件夹。
+可用 [SHA256SUMS.txt](https://github.com/Moonaria123/Codex-Study-Studio/releases/download/v2.0.0/SHA256SUMS.txt) 校验压缩包。最终路径应为 `.../skills/study-studio-zh/SKILL.md`，或 `study-studio-en/SKILL.md`。已有安装请先备份，不要直接混合两个版本的文件夹。
 
 </details>
 
@@ -161,7 +184,7 @@ https://github.com/Moonaria123/Codex-Study-Studio/tree/main/skills/study-studio-
 <summary>3. 克隆仓库，使用本地安装器</summary>
 
 ```sh
-git clone https://github.com/Moonaria123/Codex-Study-Studio.git
+git clone --branch v2.0.0 --depth 1 https://github.com/Moonaria123/Codex-Study-Studio.git
 cd Codex-Study-Studio
 python scripts/install.py --language zh
 ```
@@ -177,7 +200,7 @@ macOS / Linux：
 
 ```sh
 python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
-  --repo Moonaria123/Codex-Study-Studio --path skills/study-studio-zh
+  --repo Moonaria123/Codex-Study-Studio --ref v2.0.0 --path skills/study-studio-zh
 ```
 
 Windows PowerShell：
@@ -185,7 +208,7 @@ Windows PowerShell：
 ```powershell
 $codexRoot = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
 python (Join-Path $codexRoot 'skills/.system/skill-installer/scripts/install-skill-from-github.py') `
-  --repo Moonaria123/Codex-Study-Studio --path skills/study-studio-zh
+  --repo Moonaria123/Codex-Study-Studio --ref v2.0.0 --path skills/study-studio-zh
 ```
 
 此方法要求内置安装器已存在。安装后可在下一轮 Codex 对话中调用技能；若未被发现，开启新的聊天。
@@ -227,8 +250,8 @@ python (Join-Path $codexRoot 'skills/.system/skill-installer/scripts/install-ski
 
 | 探索内容 | 打开资源 |
 |---|---|
-| 完整离线样例包 | [下载样例 ZIP](https://moonaria123.github.io/Codex-Study-Studio/downloads/ai-agents-tool-use-example.zip) |
-| 交互导图、闪卡和测验 | [在线 StudyHub](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html) |
+| 完整离线样例包 | [下载样例 ZIP](https://github.com/Moonaria123/Codex-Study-Studio/releases/download/v2.0.0/ai-agents-tool-use-example.zip) |
+| 交互导图、闪卡和测验 | [在线 StudyHub](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html?lang=zh-CN) |
 | 阅读计划与官方课程成果 | [学习纲要](examples/ai-agents-tool-use/Outline.md) · [学习要求](examples/ai-agents-tool-use/Syllabus.md) |
 | 有原书依据的教学基础 | [章节评述](examples/ai-agents-tool-use/Chapter%2004%20-%20Tool%20Use/CharpterReview.md) · [原文摘取](examples/ai-agents-tool-use/Chapter%2004%20-%20Tool%20Use/Chapter_Source.md) |
 | 可编辑教学课件 | [PowerPoint](examples/ai-agents-tool-use/Chapter%2004%20-%20Tool%20Use/Lecture.pptx) · [PDF](examples/ai-agents-tool-use/Chapter%2004%20-%20Tool%20Use/Lecture.pdf) |
@@ -250,7 +273,7 @@ python (Join-Path $codexRoot 'skills/.system/skill-installer/scripts/install-ski
 | **构建学习网页** | Python 3.10+ 和 IANA 时区数据；构建器使用标准库。拆分 PDF 还需要 `pypdf` 或可用的等效工具。 |
 | **制作课件、PDF 或视频** | 合适的渲染器、语音合成和视频编码工具。不强制使用付费服务，实际制作路径取决于可用工具。 |
 
-学习记录保存在当前浏览器和网站来源中，在线网页与下载副本拥有独立的存储空间。更换浏览器或设备时，使用 **Data & backup → complete JSON**，将记录导入同一课程。也可导出便于阅读的 HTML 历史报告；完整恢复使用 JSON。
+学习记录保存在当前浏览器中，在线网页与下载副本的存储空间可能不同。通过 **数据与备份 → 导出完整备份（JSON）**，可以迁移计划、导图视图、未完成进度、卡片编辑、历史和设置。HTML 报告用于阅读和合并历史，Markdown 摘要用于接续辅导，完整恢复请使用 JSON。
 
 <a id="faq"></a>
 
@@ -266,7 +289,7 @@ python (Join-Path $codexRoot 'skills/.system/skill-installer/scripts/install-ski
 
 **可以换学科或语言吗？**
 
-可以。技能不绑定特定课程或考试，中英文包提供相同工作流程，学习内容的语言由你的请求决定。附带学习网页的界面为英文；其他界面语言需要另做本地化与验证。
+可以。技能不绑定特定课程或考试，中英文包提供相同工作流程，学习内容的语言由你的请求决定。可以随时切换简体中文和英文操作界面，书籍、例子和答案会保留原语言。
 
 **样例展示了多大范围？**
 
@@ -294,7 +317,7 @@ verification/          验证结果、范围和制作限制
 
 ## 许可与署名
 
-本仓库的 **v1.0.0** 采用 **[PolyForm Noncommercial 1.0.0](LICENSE)**。超出许可范围的商业使用，须**事先取得 Moonaria123 的书面授权**；详见[许可范围与商业授权申请](LICENSING.md)。无论是否修改，只要再分发受本项目 PolyForm 许可约束的 Study Studio 自有内容，就必须随附 PolyForm 条款全文或网址，并保留材料中每一行 `Required Notice:` 声明，包括 [NOTICE.md](NOTICE.md) 中的原作者声明；仅提供源仓库链接不能替代该声明。单独标明的第三方材料继续遵循其自身许可证及声明要求。项目采用源码公开、附非商业限制的许可。此前从旧仓库按 MIT 条款取得的副本继续保有原有权利；本次 v1.0.0 是新仓库独立开始的发布序列。Microsoft 原始课程材料保留其 MIT 版权及许可声明。仓库不分发专有教材。
+本仓库中属于 Study Studio 的内容采用 **[PolyForm Noncommercial 1.0.0](LICENSE)**。超出许可范围的商业使用，须**事先取得 Moonaria123 的书面授权**；详见[许可范围与商业授权申请](LICENSING.md)。无论是否修改，只要再分发受本项目 PolyForm 许可约束的 Study Studio 自有内容，就必须随附 PolyForm 条款全文或网址，并保留材料中每一行 `Required Notice:` 声明，包括 [NOTICE.md](NOTICE.md) 中的原作者声明；仅提供源仓库链接不能替代该声明。单独标明的第三方材料继续遵循其自身许可证及声明要求。项目采用源码公开、附非商业限制的许可。此前从旧仓库按 MIT 条款取得的副本继续保有原有权利。新仓库从 v1.0.0 开始独立的发布序列。Microsoft 原始课程材料保留其 MIT 版权及许可声明。仓库不分发专有教材。
 
 由 [Moonaria123](https://github.com/Moonaria123) 制作。欢迎通过 [Issues](https://github.com/Moonaria123/Codex-Study-Studio/issues) 提交改进建议和可复现的问题报告。
 
@@ -302,17 +325,11 @@ verification/          验证结果、范围和制作限制
 
 ## 后续迭代路线
 
-当前版本着重将来源资料转化为可以学习、练习和教学的资源。接下来，希望进一步帮助你决定**下一步学什么**，并将整个学习过程整合进**统一的 Study Hub 应用**。以下是后续版本的规划方向。
+### v2.0.0 — 每日学习规划
 
-### v2 — 学习规划功能
+[学习计划](https://moonaria123.github.io/Codex-Study-Studio/demo/StudyHub.html?lang=zh-CN#plan)会结合可用时间和近期作答，给出今天的短练习、未来七天的安排和可以带给老师的学习摘要。计划与进度保存在浏览器里，每一项建议都有理由，也可以跳过。
 
-希望让专属老师更了解你的目标、起点和可投入的时间，帮助你安排一条能够真正执行的学习路线。
-
-- **根据你的情况制定计划。** 结合学习目标、已有基础、目标日期与可用学习时间，安排学习顺序和节奏。
-- **把路线拆成可完成的任务。** 将章节与前置知识拆成阶段目标，把阅读、讲解、练习和复习安排进每天或每周的学习任务。
-- **随着学习进展调整。** 结合完成进度、测验结果和反复出现的错题，建议调整计划，让你可以放慢脚步、回头巩固，也可以继续向前。
-
-希望带来的体验是：打开计划，就知道今天该学什么、为什么学，以及这一步如何帮助自己接近目标。
+接下来希望把原书阅读、视频、前置知识和个人阶段目标纳入同一份计划。当前版本只估算导图、闪卡和练习题的任务量。
 
 ### v3 — 统一化的 Study Hub 应用
 

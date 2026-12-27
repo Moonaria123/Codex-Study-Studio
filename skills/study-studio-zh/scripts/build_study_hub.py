@@ -12,12 +12,15 @@ import os
 import re
 import sys
 import tempfile
+from datetime import date
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ASSET_DIR = Path(__file__).resolve().parents[1] / "assets" / "study-hub"
+RUNTIME_VERSION = "2.0.0"
 CHAPTER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
 SAFE_PREFIX = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
 LETTERS = {"A", "B", "C", "D"}
@@ -32,13 +35,24 @@ def fail(message: str) -> None:
     raise BuildError(message)
 
 
+def parse_json(text: str, label: str) -> Any:
+    def number(raw: str) -> float:
+        value = float(raw)
+        if not math.isfinite(value):
+            fail(f"Non-finite number in {label}.")
+        return value
+
+    try:
+        return json.loads(text, parse_float=number, parse_constant=number)
+    except json.JSONDecodeError as exc:
+        fail(f"Invalid JSON in {label}: line {exc.lineno}, column {exc.colno}")
+
+
 def read_json(path: Path) -> Any:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return parse_json(path.read_text(encoding="utf-8-sig"), str(path))
     except FileNotFoundError:
         fail(f"Input file does not exist: {path}")
-    except json.JSONDecodeError as exc:
-        fail(f"Invalid JSON in {path}: line {exc.lineno}, column {exc.colno}")
 
 
 def require_text(value: Any, label: str) -> str:
@@ -64,6 +78,36 @@ def strings(value: Any, label: str) -> list[str]:
     if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
         fail(f"{label} must be an array of strings.")
     return value
+
+
+def study_plan(value: Any) -> dict[str, Any]:
+    """Keep course defaults separate from each learner's saved preferences."""
+    if not isinstance(value, dict):
+        fail("studyPlan must be an object.")
+    unknown = set(value) - {"dailyMinutes", "targetDate", "focus", "studyDays", "chapterId"}
+    if unknown:
+        fail("Unknown studyPlan settings: " + ", ".join(sorted(unknown)))
+    minutes = value.get("dailyMinutes", 15)
+    if type(minutes) is not int or not 5 <= minutes <= 180:
+        fail("studyPlan.dailyMinutes must be an integer between 5 and 180.")
+    focus = value.get("focus", "balanced")
+    if focus not in ("balanced", "review", "quiz"):
+        fail("studyPlan.focus must be balanced, review or quiz.")
+    days = value.get("studyDays", list(range(1, 8)))
+    if (not isinstance(days, list) or not days or any(type(day) is not int or day not in range(1, 8) for day in days)
+            or len(set(days)) != len(days)):
+        fail("studyPlan.studyDays must contain distinct weekday numbers from 1 (Monday) to 7 (Sunday).")
+    target = value.get("targetDate", "")
+    if target != "":
+        try:
+            if not isinstance(target, str) or date.fromisoformat(target).isoformat() != target:
+                raise ValueError
+        except ValueError:
+            fail("studyPlan.targetDate must be a real calendar date in YYYY-MM-DD format.")
+    result = {"dailyMinutes": minutes, "focus": focus, "targetDate": target, "studyDays": sorted(days)}
+    if "chapterId" in value and value["chapterId"] != "":
+        result["chapterId"] = require_id(value["chapterId"], "studyPlan.chapterId")
+    return result
 
 
 def string_map(value: Any, label: str) -> dict[str, str]:
@@ -132,7 +176,7 @@ def validate_node(node: Any, label: str, seen: set[str]) -> dict[str, Any]:
 def normalize_card(card: Any, label: str) -> dict[str, Any]:
     if not isinstance(card, dict):
         fail(f"{label} must be an object.")
-    return {
+    result = {
         "id": require_id(card.get("id"), f"{label}.id"),
         "section": str(card.get("section", "")),
         "topic": str(card.get("topic", "")),
@@ -143,7 +187,17 @@ def normalize_card(card: Any, label: str) -> dict[str, Any]:
         "pitfall": str(card.get("pitfall", "")),
         "pages": pages(card.get("pages", []), f"{label}.pages"),
         "kind": str(card.get("kind", "")),
+        "knowledge_ids": strings(card.get("knowledge_ids", []), f"{label}.knowledge_ids"),
     }
+    # Match the browser editor's limits, including UTF-16 code units for non-BMP text.
+    for key, text in result.items():
+        if isinstance(text, str):
+            limit = 160 if key == "id" else 20000
+            if len(text.encode("utf-16-le")) > 2 * limit:
+                fail(f"{label}.{key} exceeds the flashcard editor's limit of {limit} characters.")
+    if len(result["pages"]) > 200 or any(page > 100000 for page in result["pages"]):
+        fail(f"{label}.pages exceeds the flashcard editor's page limits.")
+    return result
 
 
 def normalize_question(question: Any, label: str) -> dict[str, Any]:
@@ -152,6 +206,8 @@ def normalize_question(question: Any, label: str) -> dict[str, Any]:
     options = string_map(question.get("options"), f"{label}.options")
     if set(options) != LETTERS:
         fail(f"{label}.options must contain exactly A, B, C and D.")
+    if any(not option.strip() for option in options.values()):
+        fail(f"{label}.options must not contain blank choices.")
     answer = require_text(question.get("answer"), f"{label}.answer")
     if answer not in LETTERS:
         fail(f"{label}.answer must be A, B, C or D.")
@@ -200,8 +256,63 @@ def optional_path(registry_dir: Path, entry: dict[str, Any], key: str) -> Path |
     return (registry_dir / value).resolve()
 
 
-def load_course(registry_path: Path) -> tuple[dict[str, Any], list[Path]]:
-    registry = read_json(registry_path)
+class HubPayload(HTMLParser):
+    """Read the one embedded course data block. Never run or copy old scripts."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.collecting = False
+        self.found = False
+        self.chunks: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        ids = [v for k, v in attrs if k == "id"]
+        if "hub-content" not in ids:
+            return
+        types = [v for k, v in attrs if k == "type"]
+        if self.found or tag != "script" or len(ids) != 1 or types != ["application/json"]:
+            fail("The course needs exactly one application/json script with id=hub-content.")
+        self.found = self.collecting = True
+
+    def handle_data(self, data):
+        if self.collecting:
+            self.chunks.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.collecting = False
+
+
+def embedded_course(path: Path, legacy_settings: Path | None) -> dict[str, Any]:
+    parser = HubPayload()
+    parser.feed(path.read_text(encoding="utf-8-sig"))
+    parser.close()
+    if not parser.found or parser.collecting:
+        fail("No complete Study Hub course data block was found.")
+    payload = parse_json("".join(parser.chunks), "hub-content")
+    if not isinstance(payload, dict) or type(payload.get("schema")) is not int or payload["schema"] != 1:
+        fail("Only embedded Study Hub schema 1 is supported.")
+    payload["courseId"] = require_id(payload.get("moduleId"), "moduleId")
+    if legacy_settings:
+        settings = read_json(legacy_settings)
+        allowed = {"courseTitle", "courseSubtitle", "storageKey", "timeZone", "downloadPrefix",
+                   "examDurationMinutes", "interfaceLanguage", "studyPlan"}
+        if not isinstance(settings, dict) or set(settings) - allowed:
+            fail("Legacy settings contain unknown fields.")
+        for key, value in settings.items():
+            if key in payload and payload[key] != value:
+                fail(f"Legacy settings cannot replace an embedded {key}.")
+            payload[key] = value
+    missing = [key for key in ("courseTitle", "storageKey", "timeZone", "downloadPrefix") if not payload.get(key)]
+    if missing:
+        fail("Provide verified --legacy-settings for these missing fields: " + ", ".join(missing))
+    return payload
+
+
+def load_course(registry_path: Path, *, upgrade: bool = False, legacy_settings: Path | None = None) -> tuple[dict[str, Any], list[Path]]:
+    if legacy_settings and not upgrade:
+        fail("--legacy-settings is only for --upgrade-from.")
+    registry = embedded_course(registry_path, legacy_settings) if upgrade else read_json(registry_path)
     if not isinstance(registry, dict) or registry.get("schema") != 1:
         fail("Registry schema must be 1.")
     course_id = require_id(registry.get("courseId"), "courseId")
@@ -215,10 +326,14 @@ def load_course(registry_path: Path) -> tuple[dict[str, Any], list[Path]]:
     time_zone = require_text(registry.get("timeZone", "UTC"), "timeZone")
     try:
         ZoneInfo(time_zone)
-    except ZoneInfoNotFoundError:
+    except (ZoneInfoNotFoundError, ValueError):
         fail(f"timeZone is not a recognised IANA time zone: {time_zone}")
+    language = registry.get("interfaceLanguage", "en")
+    if language not in ("en", "zh-CN"):
+        fail("interfaceLanguage must be en or zh-CN.")
     data: dict[str, Any] = {
         "schema": 1,
+        "runtimeVersion": RUNTIME_VERSION,
         "moduleId": course_id,
         "courseTitle": require_text(registry.get("courseTitle"), "courseTitle"),
         "courseSubtitle": str(registry.get("courseSubtitle", "")),
@@ -226,9 +341,11 @@ def load_course(registry_path: Path) -> tuple[dict[str, Any], list[Path]]:
         "storageKey": storage_key,
         "downloadPrefix": prefix,
         "timeZone": time_zone,
+        "interfaceLanguage": language,
+        "studyPlan": study_plan(registry.get("studyPlan", {})),
         "chapters": [],
     }
-    inputs = [registry_path]
+    inputs = [registry_path] + ([legacy_settings] if legacy_settings else [])
     chapter_ids: set[str] = set()
     for index, entry in enumerate(chapters_value):
         label = f"chapters[{index}]"
@@ -238,10 +355,16 @@ def load_course(registry_path: Path) -> tuple[dict[str, Any], list[Path]]:
         if not CHAPTER_ID.fullmatch(chapter_id) or chapter_id in chapter_ids:
             fail(f"{label}.id is invalid or duplicated: {chapter_id}")
         chapter_ids.add(chapter_id)
-        studio_path = optional_path(registry_path.parent, entry, "studio")
-        questions_path = optional_path(registry_path.parent, entry, "questions")
-        studio = read_json(studio_path) if studio_path else {}
-        question_data = read_json(questions_path) if questions_path else {}
+        # An imported HTML file cannot select additional files on this computer.
+        studio_path = None if upgrade else optional_path(registry_path.parent, entry, "studio")
+        questions_path = None if upgrade else optional_path(registry_path.parent, entry, "questions")
+        if upgrade:
+            if "studio" in entry or not isinstance(entry.get("questions", []), list):
+                fail(f"{label} must contain inline chapter data, not file paths.")
+            studio = question_data = {**entry, "chapter": chapter_id}
+        else:
+            studio = read_json(studio_path) if studio_path else {}
+            question_data = read_json(questions_path) if questions_path else {}
         if studio_path:
             inputs.append(studio_path)
         if questions_path:
@@ -257,8 +380,15 @@ def load_course(registry_path: Path) -> tuple[dict[str, Any], list[Path]]:
         questions_raw = question_data.get("questions", [])
         if not isinstance(cards_raw, list) or not isinstance(questions_raw, list):
             fail(f"{label} cards and questions must be arrays.")
+        if len(cards_raw) > 5000 or len(questions_raw) > 5000:
+            fail(f"{label} exceeds the supported limit of 5,000 cards or questions per chapter.")
         cards = [normalize_card(item, f"{label}.cards[{i}]") for i, item in enumerate(cards_raw)]
         questions = [normalize_question(item, f"{label}.questions[{i}]") for i, item in enumerate(questions_raw)]
+        if not math.isfinite(sum(item["marks"] for item in questions)):
+            fail(f"{label} total marks must be finite.")
+        for position, question in enumerate(questions, 1):
+            if question["number"] is None:
+                question["number"] = position
         unique_ids(cards, f"{label}.cards")
         unique_ids(questions, f"{label}.questions")
         root = studio.get("root")
@@ -272,7 +402,7 @@ def load_course(registry_path: Path) -> tuple[dict[str, Any], list[Path]]:
             modules.append("quiz")
         if not modules:
             fail(f"{label} does not provide a mind map, flashcards or questions.")
-        exam_minutes = entry.get("examDurationMinutes")
+        exam_minutes = entry.get("examDurationMinutes", registry.get("examDurationMinutes") if upgrade and questions else None)
         if exam_minutes is not None and (not isinstance(exam_minutes, (int, float)) or isinstance(exam_minutes, bool) or not math.isfinite(exam_minutes) or exam_minutes <= 0):
             fail(f"{label}.examDurationMinutes must be a positive number or omitted.")
         data["chapters"].append({
@@ -286,27 +416,86 @@ def load_course(registry_path: Path) -> tuple[dict[str, Any], list[Path]]:
             "examDurationMinutes": exam_minutes,
             "downloadPrefix": prefix,
         })
+    scope = data["studyPlan"].get("chapterId")
+    if scope and scope not in chapter_ids:
+        fail("studyPlan.chapterId must identify an existing chapter.")
     return data, inputs
+
+
+def coverage(data: dict[str, Any]) -> dict[str, Any]:
+    """Report link coverage separately from structural validity and human source verification."""
+    def walk(node):
+        if node:
+            yield node
+            for child in node["children"]:
+                yield from walk(child)
+
+    chapters = []
+    for chapter in data["chapters"]:
+        nodes = list(walk(chapter["root"]))
+        ids = {node["id"] for node in nodes}
+        result = {
+            "id": chapter["id"], "modules": chapter["modules"], "nodes": len(nodes),
+            "nodesMissingDetails": [node["id"] for node in nodes if not node.get("details")],
+            "nodesMissingSource": [node["id"] for node in nodes if not node.get("source")
+                                   or not (node["section"] or node["pages"] or node["source"]["pdfPages"])],
+        }
+        for key, field in (("cards", "knowledge_ids"), ("questions", "knowledge_points")):
+            items = chapter[key]
+            linked = [item["id"] for item in items if any(value in ids for value in item[field])]
+            result[key] = {"total": len(items), "linkedToMap": len(linked),
+                           "withoutMapLink": [item["id"] for item in items if not ids.intersection(item[field])],
+                           "withoutLocator": [item["id"] for item in items if not item["pages"]
+                                              and not (item.get("section") or item.get("subsection"))]}
+        chapters.append(result)
+    return {"structure": "valid", "courseId": data["moduleId"], "contentVersion": data["contentVersion"],
+            "interfaceLanguage": data["interfaceLanguage"], "studyPlan": data["studyPlan"], "chapters": chapters}
 
 
 def script_safe(source: str) -> str:
     return re.sub(r"</script", r"<\/script", source, flags=re.IGNORECASE)
 
 
+def relocate_links(node: dict[str, Any] | None, old_dir: Path, new_dir: Path) -> None:
+    """Keep local source references usable when an upgraded copy moves folders."""
+    if not node:
+        return
+    source = node.get("source", {})
+    if source.get("url"):
+        parsed = urlsplit(source["url"])
+        if not parsed.scheme and old_dir != new_dir:
+            decoded = unquote(parsed.path)
+            if "\\" in decoded or decoded.startswith("/") or re.match(r"^[A-Za-z]:", decoded):
+                fail("An encoded document path cannot be safely relocated.")
+            try:
+                relative = Path(os.path.relpath(old_dir / decoded, new_dir)).as_posix()
+            except ValueError:
+                fail("Keep the upgraded file on the same drive as its relative source links.")
+            source["url"] = urlunsplit(("", "", quote(relative, safe="/-._~"), parsed.query, parsed.fragment))
+    for child in node["children"]:
+        relocate_links(child, old_dir, new_dir)
+
+
 def token(value: str) -> str:
     return html.escape(value, quote=True)
 
 
-def build(registry_path: Path, output: Path, overwrite: bool) -> dict[str, Any]:
+def build(registry_path: Path, output: Path, overwrite: bool, *, upgrade: bool = False,
+          legacy_settings: Path | None = None) -> dict[str, Any]:
+    if upgrade and overwrite:
+        fail("Upgrading creates a new copy. Choose a new output without --overwrite.")
     if output.suffix.lower() not in {".html", ".htm"}:
         fail("Output must use an .html or .htm extension.")
     manifest_path = output.with_suffix(output.suffix + ".manifest.json")
     if (output.exists() or manifest_path.exists()) and not overwrite:
         fail(f"Output already exists: {output}. Use --overwrite to replace it.")
-    data, inputs = load_course(registry_path)
+    data, inputs = load_course(registry_path, upgrade=upgrade, legacy_settings=legacy_settings)
+    if upgrade:
+        for chapter in data["chapters"]:
+            relocate_links(chapter["root"], registry_path.parent, output.parent)
     required_assets = [
-        "hub_template.html", "hub.css", "mindmap.css", "flashcards.css", "quiz.css",
-        "mindmap.js", "flashcards.js", "quiz.js", "history_archive.js", "hub.js",
+        "hub_template.html", "hub.css", "mindmap.css", "flashcards.css", "quiz.css", "dashboard.css",
+        "i18n.js", "planner.js", "dashboard.js", "mindmap.js", "flashcards.js", "quiz.js", "history_archive.js", "hub.js",
     ]
     missing = [name for name in required_assets if not (ASSET_DIR / name).is_file()]
     if missing:
@@ -315,9 +504,10 @@ def build(registry_path: Path, output: Path, overwrite: bool) -> dict[str, Any]:
     protected.update((ASSET_DIR / name).resolve() for name in required_assets)
     if output.resolve() in protected or manifest_path.resolve() in protected:
         fail("Output and manifest must be distinct from the registry, chapter inputs and bundled assets.")
-    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    css = "\n".join((ASSET_DIR / name).read_text(encoding="utf-8") for name in ("hub.css", "mindmap.css", "flashcards.css", "quiz.css"))
-    modules = "\n".join("<script>\n" + script_safe((ASSET_DIR / name).read_text(encoding="utf-8")) + "\n</script>" for name in ("mindmap.js", "flashcards.js", "quiz.js", "history_archive.js"))
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
+    css = "\n".join((ASSET_DIR / name).read_text(encoding="utf-8") for name in required_assets if name.endswith(".css"))
+    modules = "\n".join("<script>\n" + script_safe((ASSET_DIR / name).read_text(encoding="utf-8")) + "\n</script>"
+                        for name in required_assets if name.endswith(".js") and name != "hub.js")
     app = script_safe((ASSET_DIR / "hub.js").read_text(encoding="utf-8"))
     template = (ASSET_DIR / "hub_template.html").read_text(encoding="utf-8")
     replacements = {
@@ -325,7 +515,8 @@ def build(registry_path: Path, output: Path, overwrite: bool) -> dict[str, Any]:
         "__DATA__": payload,
         "__MODULES__": modules,
         "__APP__": app,
-        "__DESCRIPTION__": token(f"{data['courseTitle']} learning hub with mind maps, flashcards, quizzes, saved progress, history and a mistake notebook."),
+        "__LANG__": data["interfaceLanguage"],
+        "__DESCRIPTION__": token(f"{data['courseTitle']} · Daily study plans, linked concepts, flashcards, quizzes and portable learning records."),
         "__DOCUMENT_TITLE__": token(f"{data['courseTitle']} · Study Hub"),
         "__HOME_LABEL__": token(f"{data['courseTitle']} home"),
         "__COURSE_SUBTITLE__": token(data["courseSubtitle"]),
@@ -341,14 +532,19 @@ def build(registry_path: Path, output: Path, overwrite: bool) -> dict[str, Any]:
     content_bytes = content.encode("utf-8")
     manifest = {
         "schema": 1,
+        "runtimeVersion": RUNTIME_VERSION,
         "file": output.name,
         "size": len(content_bytes),
         "sha256": hashlib.sha256(content_bytes).hexdigest(),
         "courseId": data["moduleId"],
         "storageKey": data["storageKey"],
         "contentVersion": data["contentVersion"],
+        "interfaceLanguage": data["interfaceLanguage"],
         "chapters": [{"id": c["id"], "modules": c["modules"], "cards": len(c["cards"]), "questions": len(c["questions"])} for c in data["chapters"]],
-        "inputs": [{"file": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for path in inputs],
+        "inputs": [{"file": path.relative_to(registry_path.parent).as_posix()
+                    if path.is_relative_to(registry_path.parent) else path.name,
+                    **({} if path.is_relative_to(registry_path.parent) else {"external": True}),
+                    "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for path in inputs],
     }
     temporary_files: list[Path] = []
     try:
@@ -375,13 +571,25 @@ def build(registry_path: Path, output: Path, overwrite: bool) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--registry", required=True, type=Path, help="Course registry JSON.")
-    parser.add_argument("--output", required=True, type=Path, help="Destination HTML file.")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--registry", type=Path, help="Course registry JSON.")
+    source.add_argument("--upgrade-from", type=Path, help="Build a new copy from embedded Study Hub course data.")
+    parser.add_argument("--legacy-settings", type=Path, help="Verified metadata missing from an early hub.")
+    parser.add_argument("--output", type=Path, help="Destination HTML file.")
+    parser.add_argument("--check", action="store_true", help="Check course data and linkage without writing files.")
     parser.add_argument("--overwrite", action="store_true", help="Replace an existing output file.")
     args = parser.parse_args()
     try:
-        manifest = build(args.registry.resolve(), args.output.resolve(), args.overwrite)
-    except (BuildError, OSError) as exc:
+        path = (args.registry or args.upgrade_from).resolve()
+        legacy = args.legacy_settings.resolve() if args.legacy_settings else None
+        if args.check:
+            data, _ = load_course(path, upgrade=bool(args.upgrade_from), legacy_settings=legacy)
+            print(json.dumps(coverage(data), ensure_ascii=False, indent=2))
+            return 0
+        if not args.output:
+            fail("Choose --output or use --check for a read-only report.")
+        manifest = build(path, args.output.resolve(), args.overwrite, upgrade=bool(args.upgrade_from), legacy_settings=legacy)
+    except (ValueError, OSError, OverflowError, RecursionError) as exc:
         print(f"build_study_hub: {exc}", file=sys.stderr)
         return 2
     print(json.dumps({key: value for key, value in manifest.items() if key != "inputs"}, ensure_ascii=False))

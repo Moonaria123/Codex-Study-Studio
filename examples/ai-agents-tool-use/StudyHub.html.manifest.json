@@ -1,11 +1,13 @@
 {
   "schema": 1,
+  "runtimeVersion": "2.0.0",
   "file": "StudyHub.html",
-  "size": 205448,
-  "sha256": "8348c356bfd3cce4d525f920073b9585bba61525488b39ec924afc9e3768f3bd",
+  "size": 314842,
+  "sha256": "b0c638cef0b1225c5acb1ca4ac0dbafea460e728e2f61c3b8d51a4bc654efbea",
   "courseId": "study-studio-ai-agents-tool-use",
   "storageKey": "study-studio.ai-agents-tool-use.v1",
   "contentVersion": "2026-11-02.2",
+  "interfaceLanguage": "en",
   "chapters": [
     {
       "id": "4",

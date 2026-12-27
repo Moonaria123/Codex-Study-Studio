@@ -21,6 +21,7 @@ A production request alone does not authorise public sharing or an external depl
 | Video | Measured part/total durations; complete audio and pictures; listening at start/middle/end; aligned captions without overflow; effective thinking pauses |
 | Overview/PDF | Inspect exports; readable text when zoomed; no overlap, cropping or spelling errors; page breaks preserve meaning |
 | Interactive hub | Actual browser clicks through tools, chapters and answers; reload recovery; separate save, discard and cancel-exit checks; restored map view; image exports |
+| Study plan | Validate time budget, study days, daily rollover and an unfinished exam. Check linked practice against the source and verify that a tutor summary omits response data. |
 | History/mistakes | Frozen original questions and answers; correct marks and elapsed time; repeated saves of one attempt do not inflate mistakes; a second independent attempt can add mistakes; complete printable PDF |
 | Backups | Populate actual progress/history/map state, export and import into fresh browser storage, then compare; invalid, cross-course and malicious files execute no code and leave current data unchanged |
 | Chapter extensions | New chapter works; old IDs and records remain recoverable; revised answer keys do not rewrite history |
@@ -31,7 +32,7 @@ For the first complex hub or a data-recovery change, an independent reviewer sho
 
 ## Version recovery
 
-A complete JSON backup includes course identity and schema version, map state, unfinished progress, history snapshots, the mistake data derived from them, card edits and settings. Validate structure, size and course compatibility before import; make replacement/merge behaviour clear and leave current data unchanged on failure. Knowledge content is embedded in the HTML; a learning-record backup does not replace the textbook.
+A complete JSON backup includes course identity, schema, map state and reading status, drafts, history, card edits, plan, theme and language. Mistakes and review dates are derived from records. Check the actual course identity, input size, library structure, session conflicts and write failures. Keep existing data intact on failure. The textbook is still needed to check the content.
 
 Uploading to cloud storage does not synchronise browser-local records across devices. Changes to file paths, browser profiles or storage policy can create a new storage area. Import must restore a previously exported backup of the same course. Label a separate HTML history report as an additional readable/shareable snapshot, not a complete recovery file.
 

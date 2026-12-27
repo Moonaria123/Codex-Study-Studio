@@ -1,6 +1,6 @@
 # Attribution and asset provenance
 
-The Study Studio-owned skill instructions, scripts, web engine, original layouts, documentation and example additions in this repository's v1.0.0 release are distributed under [PolyForm Noncommercial 1.0.0](LICENSE). Commercial use outside its permissions requires prior written authorisation from Moonaria123. See [LICENSING.md](LICENSING.md) for the scope, mandatory redistribution notice and treatment of earlier MIT-licensed copies.
+The Study Studio-owned skill instructions, scripts, web engine, original layouts, documentation and example additions in this repository are distributed under [PolyForm Noncommercial 1.0.0](LICENSE). Commercial use outside its permissions requires prior written authorisation from Moonaria123. See [LICENSING.md](LICENSING.md) for the scope, mandatory redistribution notice and treatment of earlier MIT-licensed copies.
 
 Required Notice: Copyright (c) 2026 Moonaria123 (https://github.com/Moonaria123/Codex-Study-Studio)
 

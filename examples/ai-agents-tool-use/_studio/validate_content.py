@@ -43,7 +43,15 @@ hashes = load('_source/original-sha256.json')
 checks['available_original_hashes_match'] = all(hashlib.sha256((root / '_source' / name).read_bytes()).hexdigest() == digest for name, digest in hashes.items() if (root / '_source' / name).exists())
 learner_files = list(root.glob('*.md')) + list((root / 'Chapter 04 - Tool Use').glob('*.md')) + list((root / '_studio').glob('chapter-*.json'))
 checks['no_protective_disclaimers'] = not any(term in p.read_text(encoding='utf-8').lower() for p in learner_files for term in ['for reference only', 'no guarantee', 'verify independently'])
-checks['no_unrelated_course_defaults'] = not any(term in p.read_text(encoding='utf-8') for p in learner_files for term in ['HKICPA', 'Asia/Singapore'])
+registry = load('study-hub.json')
+checks['public_lesson_identity'] = (
+    registry['courseId'] == 'study-studio-ai-agents-tool-use'
+    and registry['storageKey'] == 'study-studio.ai-agents-tool-use.v1'
+    and [chapter['id'] for chapter in registry['chapters']] == ['4']
+    and 'studyPlan' not in registry
+    and not any(re.search(r'(?i)(?:(?<![a-z])[a-z]:[\\/]|/users/|/home/|file:///)', p.read_text(encoding='utf-8'))
+                for p in learner_files)
+)
 evidence = {'date': '2026-11-02', 'checks': checks, 'counts': {'slides': len(slides), 'narrationWords': sum(len(s['narration'].split()) for s in slides), 'mapNodes': len(nodes), 'flashcards': len(studio['cards']), 'questions': len(questions), 'knowledgePoints': len(kids)}, 'runtimeAndMediaValidation': 'Separate production-lane evidence'}
 (root / '_studio/content-validation.json').write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
 print(json.dumps(evidence))

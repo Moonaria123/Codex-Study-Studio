@@ -4,7 +4,7 @@ Required Notice: Copyright (c) 2026 Moonaria123 (https://github.com/Moonaria123/
 
 ## English
 
-Release **v1.0.0 (5 November 2026)** of this newly established public repository offers the Study Studio-owned code, skill instructions, documentation, original layouts and example additions under the **PolyForm Noncommercial License 1.0.0** (`PolyForm-Noncommercial-1.0.0`). The complete terms are in the accompanying `LICENSE` (`PROJECT-LICENSE.txt` in the example archive) and in the [repository licence](https://github.com/Moonaria123/Codex-Study-Studio/blob/main/LICENSE).
+From **v1.0.0 (5 November 2026)** onwards, the Study Studio-owned code, skill instructions, documentation, original layouts and example additions in this repository are available under the **PolyForm Noncommercial License 1.0.0** (`PolyForm-Noncommercial-1.0.0`). The complete terms are in the accompanying `LICENSE` (`PROJECT-LICENSE.txt` in the example archive) and in the [repository licence](https://github.com/Moonaria123/Codex-Study-Studio/blob/main/LICENSE).
 
 You may use, modify and share the material as permitted by that licence. Its noncommercial, personal-use and qualifying-organisation provisions define the permitted purposes. **Commercial use outside those permissions requires prior written authorisation from Moonaria123 under a separate commercial licence.** This includes commercial products, paid services or commercial training that use the project beyond the licence's permissions.
 
@@ -25,7 +25,7 @@ This is **source-available software with noncommercial restrictions**, rather th
 
 ## 简体中文
 
-本次新建公开仓库的 **v1.0.0（2026 年 11 月 5 日）** 版本中，属于 Study Studio 的代码、技能指令、文档、原创排版及样例新增内容采用 **PolyForm Noncommercial License 1.0.0**（`PolyForm-Noncommercial-1.0.0`）。完整条款见随附的 `LICENSE`（样例压缩包中为 `PROJECT-LICENSE.txt`）及[仓库许可证](https://github.com/Moonaria123/Codex-Study-Studio/blob/main/LICENSE)。
+自本仓库 **v1.0.0（2026 年 11 月 5 日）** 起，属于 Study Studio 的代码、技能指令、文档、原创排版及样例新增内容采用 **PolyForm Noncommercial License 1.0.0**（`PolyForm-Noncommercial-1.0.0`）。完整条款见随附的 `LICENSE`（样例压缩包中为 `PROJECT-LICENSE.txt`）及[仓库许可证](https://github.com/Moonaria123/Codex-Study-Studio/blob/main/LICENSE)。
 
 你可以在该许可证允许的范围内使用、修改和分享相关内容。允许的用途由其中的非商业用途、个人用途及符合条件的机构用途条款界定。**超出这些许可范围的商业使用，须事先取得 Moonaria123 的书面授权，并适用另行约定的商业许可。** 例如，超出许可范围地将本项目用于商业产品、收费服务或商业培训。
 

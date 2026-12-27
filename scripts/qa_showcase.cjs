@@ -9,8 +9,8 @@ const { createHash } = require('node:crypto');
 
 const root = path.resolve(__dirname, '..');
 const docs = path.join(root, 'docs');
-const output = path.join(root, 'verification/showcase-qa');
-const resultFile = path.join(root, 'verification/showcase-qa.json');
+const output = process.env.QA_OUTPUT || path.join(root, 'verification/showcase-qa');
+const resultFile = process.env.QA_RESULT || path.join(root, 'verification/showcase-qa.json');
 const channel = process.env.BROWSER_CHANNEL || (process.platform === 'win32' ? 'msedge' : '');
 const result = { status: 'RUNNING', channel: channel || 'chromium', checks: [], errors: [], failedResources: [], externalRequests: [] };
 let browser, server, page;
@@ -91,6 +91,27 @@ async function checkLocalReferences(base, name) {
     const hero = await page.locator('.hero-art img').evaluate(image => ({ width: image.naturalWidth, height: image.naturalHeight }));
     pass(`${name}-hero-loaded`, hero);
     await checkLocalReferences(base, name);
+    const version = (await fs.readFile(path.join(root, 'VERSION'), 'utf8')).trim();
+    assert.ok((await page.innerText('.hero .eyebrow')).includes('v' + version));
+    assert.ok((await page.innerText('footer p')).includes('v' + version));
+    await page.waitForFunction(() => document.querySelector('.planning img')?.naturalWidth === 1280);
+    assert.equal(await page.getAttribute('.planning a[download]','href'),'downloads/ai-agents-tool-use-example.zip');
+    assert.equal(await page.getAttribute('.planning .primary','href'), 'demo/StudyHub.html' + (lang === 'en' ? '' : '?lang=zh-CN') + '#plan');
+    assert.equal(await page.locator('.release-links a[href$="/releases/tag/v' + version + '"]').count(),1);
+    pass(name + '-version-planning-screenshot-and-downloads');
+    const destinations = ['mindmap', 'flashcards', 'quiz', 'plan'];
+    const links = await page.locator('.tool-card, .records a').evaluateAll(items => items.map(item => item.href));
+    assert.equal(links.length, destinations.length);
+    for (const [index, href] of links.entries()) {
+      const destination = destinations[index];
+      assert.equal(new URL(href).origin, new URL(base).origin);
+      await page.goto(href);
+      await page.waitForSelector(destination === 'plan' ? '#plan-save' : '#chapter-' + destination + '-4');
+      assert.equal(await page.getAttribute('html','lang'),lang);
+      assert.equal(await page.evaluate(() => localStorage.length),0);
+      await page.goto(base + name);
+    }
+    pass(name + '-tool-and-plan-links-without-starting-attempts');
     for (const anchor of ['explore', 'workflow', 'install']) {
       await page.locator(`nav a[href="#${anchor}"]`).click();
       await page.waitForFunction(id => { const box = document.getElementById(id).getBoundingClientRect(); return location.hash === '#' + id && box.top < innerHeight && box.bottom > 0; }, anchor);
